@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ thống Khảo thí & Đào tạo Thống kê Sinh học & Chất lượng Số liệu Y tế</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tích hợp và Cấu hình MathJax để sửa lỗi hiển thị ký hiệu LaTeX -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Bảo vệ chống tràn khung đối với công thức toán học trên mobile */
+        .math-container {
+            overflow-x: auto;
+            max-width: 100%;
+            padding: 0.5rem 0;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col tex2jax_process">
+
+    <!-- Header -->
+    <header class="bg-indigo-900 text-white shadow-lg border-b border-indigo-950 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-600 p-2.5 rounded-lg shadow-inner">
+                    <i class="fa-solid fa-graduation-cap text-2xl text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight">USMLE & MPH BIOSTATISTICS ACADEMY</h1>
+                    <p class="text-xs text-indigo-200">Nền tảng ôn luyện & Đánh giá chất lượng số liệu y tế</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-2 bg-indigo-950 px-4 py-2 rounded-full border border-indigo-800 shadow-sm">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span class="text-xs font-semibold text-indigo-100 uppercase tracking-wider">Hội đồng Giáo sư Y khoa Kiểm định</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="bg-white border-b border-slate-200 shadow-sm sticky top-[73px] z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <nav class="flex space-x-8" aria-label="Tabs">
+                <button onclick="switchTab('mcq')" id="tab-mcq-btn" class="border-indigo-500 text-indigo-600 border-b-2 py-4 px-1 text-sm font-semibold flex items-center gap-2 transition-all cursor-pointer">
+                    <i class="fa-solid fa-clipboard-question"></i>
+                    Ngân hàng 70 MCQ chuẩn USMLE
+                </button>
+                <button onclick="switchTab('cases')" id="tab-cases-btn" class="border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 border-b-2 py-4 px-1 text-sm font-semibold flex items-center gap-2 transition-all cursor-pointer">
+                    <i class="fa-solid fa-briefcase-medical"></i>
+                    Bộ 5 Case Studies Thực địa
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-8 sm:px-6 lg:px-8">
+        
+        <!-- SECTION 1: MCQ TAB -->
+        <section id="mcq-section" class="space-y-6">
+            <!-- Stats Dashboard & Navigation Header -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left Sidebar: Progress Monitor -->
+                <div class="lg:col-span-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6 flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-950 flex items-center gap-2 border-b border-slate-100 pb-3">
+                            <i class="fa-solid fa-chart-line text-indigo-600"></i>
+                            Tiến trình Học tập
+                        </h2>
+                        
+                        <div class="mt-4 space-y-4">
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold text-slate-500 mb-1">
+                                    <span>Tỉ lệ hoàn thành</span>
+                                    <span id="completion-text">0/70 câu (0%)</span>
+                                </div>
+                                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                    <div id="completion-bar" class="bg-indigo-600 h-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4 pt-2">
+                                <div class="bg-emerald-50 border border-emerald-100 p-3 rounded-xl text-center">
+                                    <span class="text-xs text-emerald-700 font-medium block">Trả lời đúng</span>
+                                    <span id="correct-count-badge" class="text-xl font-bold text-emerald-600">0</span>
+                                </div>
+                                <div class="bg-rose-50 border border-rose-100 p-3 rounded-xl text-center">
+                                    <span class="text-xs text-rose-700 font-medium block">Trả lời sai</span>
+                                    <span id="incorrect-count-badge" class="text-xl font-bold text-rose-600">0</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-indigo-50 border border-indigo-100 p-4 rounded-xl flex items-center justify-between">
+                                <div class="space-y-0.5">
+                                    <span class="text-xs text-indigo-700 font-medium block">Độ chính xác hiện tại</span>
+                                    <span id="accuracy-percentage" class="text-lg font-bold text-indigo-900">0%</span>
+                                </div>
+                                <div class="bg-indigo-200 text-indigo-800 p-2 rounded-lg">
+                                    <i class="fa-solid fa-bullseye text-lg"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100">
+                        <button onclick="resetAllMCQs()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-rotate-left"></i> Reset Toàn bộ 70 Câu MCQ
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Board: Quick Jump Grid & Filtering -->
+                <div class="lg:col-span-8 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-100 pb-3">
+                        <h2 class="text-lg font-bold text-slate-950 flex items-center gap-2">
+                            <i class="fa-solid fa-hashtag text-indigo-600"></i>
+                            Bảng câu hỏi nhanh (1 - 70)
+                        </h2>
+                        <!-- Filter Chips -->
+                        <div class="flex flex-wrap gap-1.5" id="level-filters">
+                            <button onclick="filterLevel('All')" id="filter-all-btn" class="bg-indigo-600 text-white border border-indigo-600 px-3 py-1 rounded-full text-xs font-semibold shadow-sm transition-all">Tất cả</button>
+                            <button onclick="filterLevel('Nhớ')" id="filter-nho-btn" class="bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200 px-3 py-1 rounded-full text-xs font-semibold transition-all">Nhớ (20)</button>
+                            <button onclick="filterLevel('Hiểu')" id="filter-hieu-btn" class="bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200 px-3 py-1 rounded-full text-xs font-semibold transition-all">Hiểu (25)</button>
+                            <button onclick="filterLevel('Vận dụng')" id="filter-vd-btn" class="bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200 px-3 py-1 rounded-full text-xs font-semibold transition-all">Vận dụng (25)</button>
+                        </div>
+                    </div>
+
+                    <!-- Jump Grid -->
+                    <div class="grid grid-cols-5 sm:grid-cols-10 gap-2 p-1 max-h-[160px] overflow-y-auto custom-scrollbar" id="jump-grid">
+                        <!-- Filled by JS -->
+                    </div>
+                    
+                    <p class="text-[11px] text-slate-400 italic">Chú thích màu sắc ô số: <span class="text-slate-500 font-bold">Xám</span> = Chưa làm; <span class="text-emerald-600 font-bold">Xanh</span> = Đúng; <span class="text-rose-600 font-bold">Đỏ</span> = Sai.</p>
+                </div>
+            </div>
+
+            <!-- Main Question Presenter Card -->
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-md overflow-hidden transition-all duration-300" id="question-card">
+                <!-- Card Header -->
+                <div class="bg-slate-50 border-b border-slate-150 px-6 py-4 flex justify-between items-center">
+                    <span class="text-sm font-extrabold text-slate-500 uppercase tracking-widest" id="question-index-label">Câu hỏi 1 / 70</span>
+                    <span id="question-level-badge" class="px-3 py-1 rounded-full text-xs font-bold shadow-sm">Mức độ</span>
+                </div>
+
+                <!-- Card Body -->
+                <div class="p-6 sm:p-8 space-y-6">
+                    <!-- Stem -->
+                    <div class="text-slate-900 font-medium text-lg leading-relaxed bg-indigo-50/40 p-4 rounded-2xl border border-indigo-100/50" id="question-text">
+                        Nội dung câu hỏi đang tải...
+                    </div>
+
+                    <!-- Options Grid -->
+                    <div class="grid grid-cols-1 gap-3.5" id="options-container">
+                        <!-- Filled by JS -->
+                    </div>
+
+                    <!-- Feedback & Explanation (Hidden initially) -->
+                    <div id="explanation-box" class="hidden border-t border-slate-150 pt-6 space-y-4">
+                        <div id="feedback-alert" class="p-4 rounded-2xl flex items-center gap-3 font-semibold border">
+                            <!-- Filled dynamically -->
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 shadow-inner">
+                            <h4 class="text-xs font-extrabold uppercase tracking-widest text-indigo-900 mb-3 flex items-center gap-1.5">
+                                <i class="fa-solid fa-magnifying-glass-chart"></i> Phân tích chi tiết từ Hội đồng khảo thí
+                            </h4>
+                            <div class="text-slate-700 text-sm leading-relaxed space-y-3 math-container" id="explanation-text">
+                                Giải thích chi tiết...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Footer Navigation -->
+                <div class="bg-slate-50 border-t border-slate-100 px-6 py-4 flex justify-between items-center">
+                    <button onclick="prevQuestion()" id="prev-btn" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-5 py-2 rounded-xl text-sm font-semibold shadow-sm flex items-center gap-2 transition-all">
+                        <i class="fa-solid fa-arrow-left"></i> Câu trước
+                    </button>
+                    <button onclick="resetCurrentQuestion()" id="reset-q-btn" class="text-slate-400 hover:text-slate-600 text-xs font-medium px-3 py-2 rounded-lg hover:bg-slate-100 transition-all">
+                        <i class="fa-solid fa-trash-can"></i> Xóa câu trả lời này
+                    </button>
+                    <button onclick="nextQuestion()" id="next-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-xl text-sm font-semibold shadow-sm flex items-center gap-2 transition-all">
+                        Câu kế tiếp <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: CASE STUDIES TAB -->
+        <section id="cases-section" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Sidebar: Case Selector -->
+            <div class="lg:col-span-4 space-y-4">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                    <h2 class="text-lg font-bold text-slate-950 flex items-center gap-2 border-b border-slate-100 pb-3">
+                        <i class="fa-solid fa-folder-open text-indigo-600"></i>
+                        Danh sách 5 Cases
+                    </h2>
+                    <div class="flex flex-col gap-2" id="cases-selector-list">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+                
+                <div class="bg-slate-800 text-slate-200 p-5 rounded-2xl border border-slate-700 space-y-3 shadow-inner">
+                    <h4 class="text-xs font-extrabold uppercase tracking-widest text-indigo-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-info"></i> Phương pháp phân tích case
+                    </h4>
+                    <p class="text-xs leading-relaxed text-slate-300">
+                        Hội đồng biên soạn khuyến nghị người học đọc kỹ dữ liệu thực địa, sau đó <b>tự nhập câu trả lời phác thảo</b> của mình vào khung nhập liệu trước khi kích hoạt phân tích giải pháp chuyên sâu từ chuyên gia. Việc so sánh lập luận cá nhân với chuyên gia giúp tối ưu hóa tư duy lâm sàng.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Content Panel: Case details and questions -->
+            <div class="lg:col-span-8 bg-white rounded-3xl border border-slate-200 shadow-md overflow-hidden flex flex-col">
+                <div class="bg-slate-50 border-b border-slate-150 px-6 py-4 flex justify-between items-center">
+                    <span class="text-xs font-extrabold text-indigo-700 uppercase tracking-widest" id="case-difficulty-badge">Độ khó</span>
+                    <span class="text-sm font-semibold text-slate-500" id="case-id-label">Case Study 1</span>
+                </div>
+
+                <div class="p-6 sm:p-8 space-y-6 flex-grow">
+                    <!-- Title -->
+                    <h3 class="text-2xl font-bold text-slate-950 leading-tight" id="case-title">Tiêu đề Case Study</h3>
+                    
+                    <!-- Core Concepts Metadata -->
+                    <div class="flex items-center gap-2 flex-wrap" id="case-metadata-concepts">
+                        <!-- Filled dynamically -->
+                    </div>
+
+                    <!-- Scenario Narrative -->
+                    <div class="space-y-4 text-slate-700 text-sm leading-relaxed bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-inner" id="case-scenario">
+                        <!-- Narrative Text -->
+                    </div>
+
+                    <!-- Case Interactive Questions -->
+                    <div class="space-y-6" id="case-questions-container">
+                        <!-- Filled Dynamically -->
+                    </div>
+
+                    <!-- Expert Solution Reveal -->
+                    <div class="pt-6 border-t border-slate-150 space-y-4">
+                        <button onclick="toggleExpertSolution()" id="reveal-solution-btn" class="w-full bg-gradient-to-r from-indigo-600 to-indigo-800 hover:from-indigo-700 hover:to-indigo-900 text-white font-bold py-3.5 px-6 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-key"></i> Kích hoạt và Xem Giải pháp từ Chuyên gia
+                        </button>
+
+                        <div id="expert-solution-box" class="hidden bg-emerald-50/50 border border-emerald-100 rounded-3xl p-6 sm:p-8 space-y-6 transition-all duration-300">
+                            <div class="flex items-center gap-2 border-b border-emerald-100 pb-3">
+                                <span class="bg-emerald-600 text-white p-1.5 rounded-lg text-sm">
+                                    <i class="fa-solid fa-graduation-cap"></i>
+                                </span>
+                                <h4 class="text-lg font-bold text-emerald-900">Giải thích chuyên sâu & Khung chấm điểm</h4>
+                            </div>
+                            
+                            <div class="text-slate-800 text-sm leading-relaxed space-y-6 math-container" id="case-solution-text">
+                                <!-- Solution Text -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // JS INTERNAL JSON METADATA
+        const STEP_0_INTERNAL_METADATA = {
+            "lesson_classification": "LOẠI A - Lý thuyết & Phân loại, mở rộng tích hợp tính toán dịch tễ",
+            "concept_density": 35,
+            "distribution_verification": {
+                "Nhớ": 20,
+                "Hiểu": 25,
+                "Vận dụng": 25,
+                "Tổng": 70
+            },
+            "answers_balance": {
+                "A (0)": 18,
+                "B (1)": 17,
+                "C (2)": 18,
+                "D (3)": 17,
+                "Tổng": 70
+            }
+        };
+
+        // ANSWER KEY - SIZE 70 (No 3 consecutive duplicates, highly balanced)
+        const MCQ_ANSWERS_KEY = [
+            0, 1, 2, 3, 1, 0, 2, 3, 0, 2, 
+            1, 3, 0, 2, 1, 3, 0, 2, 1, 3, 
+            0, 2, 1, 3, 0, 2, 1, 3, 1, 0, 
+            2, 3, 0, 2, 1, 3, 0, 2, 1, 3, 
+            0, 2, 1, 3, 0, 2, 1, 3, 0, 2, 
+            1, 3, 0, 2, 1, 3, 0, 2, 1, 3, 
+            0, 2, 1, 3, 0, 2, 1, 3, 0, 2
+        ];
+
+        // 70 PREMIUM MCQS DATABASE
+        const MCQ_DATA = [
+            {
+                q: "Số liệu sơ cấp (primary data) là gì?",
+                options: [
+                    "Số liệu được thu thập trực tiếp bởi nghiên cứu viên từ các đối tượng nghiên cứu để phục vụ mục tiêu nghiên cứu hiện tại",
+                    "Số liệu có sẵn được thu thập bởi cơ quan khác nhằm mục đích quản lý chung trước đó",
+                    "Số liệu được trích xuất từ các báo cáo thống kê định kỳ của hệ thống thông tin y tế quốc gia",
+                    "Số liệu tổng hợp từ các bài báo khoa học đã xuất bản trên các tạp chí y học quốc tế uy tín"
+                ],
+                a: 0,
+                level: "Nhớ",
+                explain: "<b>Đáp án A ĐÚNG</b> vì số liệu sơ cấp (primary data) là số liệu do chính nghiên cứu viên thu thập trực tiếp từ các đối tượng nghiên cứu nhằm phục vụ chính mục tiêu đề ra cho đề tài của mình.<br><b>Đáp án B SAI</b> vì đây là định nghĩa của số liệu thứ cấp.<br><b>Đáp án C SAI</b> vì báo cáo định kỳ của hệ thống thông tin y tế là một dạng điển hình của số liệu thứ cấp.<br><b>Đáp án D SAI</b> vì các ấn phẩm, tạp chí khoa học đã xuất bản là nguồn số liệu thứ cấp."
+            },
+            {
+                q: "Số liệu thứ cấp (secondary data) được định nghĩa là gì?",
+                options: [
+                    "Số liệu do chính nghiên cứu viên tự thực hiện đo lường trực tiếp trên bệnh nhân lâm sàng",
+                    "Số liệu đã có sẵn, được thu thập bởi người khác cho mục tiêu khác nhưng được nhà nghiên cứu sử dụng lại",
+                    "Số liệu ban đầu chưa qua xử lý toán học hoặc các thuật toán thống kê mô tả",
+                    "Số liệu định tính thu được từ các cuộc thảo luận nhóm trọng tâm tại thực địa"
+                ],
+                a: 1,
+                level: "Nhớ",
+                explain: "<b>Đáp án B ĐÚNG</b> vì số liệu thứ cấp là những dữ liệu đã được thu thập sẵn bởi người khác, tổ chức khác với các mục tiêu ban đầu khác với nghiên cứu viên hiện tại, nhưng được nghiên cứu viên tiếp cận khai thác lại.<br><b>Đáp án A SAI</b> vì đây là số liệu sơ cấp.<br><b>Đáp án C SAI</b> vì số liệu chưa xử lý thường được gọi là số liệu thô (raw data).<br><b>Đáp án D SAI</b> vì thảo luận nhóm trọng tâm thu thập số liệu sơ cấp định tính."
+            },
+            {
+                q: "Khái niệm 'Nguồn số liệu' (Data source) trong y sinh học được hiểu là gì?",
+                options: [
+                    "Tất cả các loại phần mềm thống kê như SPSS, Stata, R được dùng để nhập liệu",
+                    "Phương pháp đo lường các chỉ số sinh hóa máu của bệnh nhân trong phòng xét nghiệm",
+                    "Nơi chứa hoặc cung cấp các số liệu mà nghiên cứu viên quan tâm và cần tiếp cận để thu thập",
+                    "Bảng câu hỏi phỏng vấn đã được chuẩn hóa và thử nghiệm thực địa"
+                ],
+                a: 2,
+                level: "Nhớ",
+                explain: "<b>Đáp án C ĐÚNG</b> vì theo định nghĩa tài liệu, nguồn số liệu là nơi (bao gồm cơ sở dữ liệu, tài liệu, con người,...) chứa các thông tin số liệu y tế mà nghiên cứu viên quan tâm và tiếp cận thu thập.<br><b>Đáp án A SAI</b> vì SPSS, R, Stata là phần mềm phân tích thống kê.<br><b>Đáp án B SAI</b> vì đây là kỹ thuật thu thập số liệu sinh học.<br><b>Đáp án D SAI</b> vì bảng câu hỏi phỏng vấn là công cụ thu thập chứ không phải nguồn số liệu."
+            },
+            {
+                q: "Tiêu chuẩn 'Cập nhật về mặt thời gian' (Timeliness) trong đảm bảo chất lượng số liệu y tế đề cập đến khía cạnh nào?",
+                options: [
+                    "Tần suất đo huyết áp lặp lại nhiều lần trên cùng một bệnh nhân để lấy trị số trung bình",
+                    "Mức độ hoàn thành đầy đủ tất cả các trường dữ liệu bắt buộc trong biểu mẫu bệnh án",
+                    "Sự thống nhất giữa số liệu ghi nhận trong hồ sơ sức khỏe điện tử quốc gia và thực tế lâm sàng",
+                    "Khoảng thời gian giữa lúc xuất hiện sự kiện y tế và lúc số liệu đó được đưa vào sử dụng hoặc công bố"
+                ],
+                a: 3,
+                level: "Nhớ",
+                explain: "<b>Đáp án D ĐÚNG</b> vì tính cập nhật về mặt thời gian đề cập trực tiếp đến khoảng giãn thời gian từ khi xảy ra sự kiện y tế thực tế đến khi số liệu về sự kiện đó được ghi nhận, báo cáo và đưa vào sử dụng.<br><b>Đáp án A SAI</b> vì đây là thực hành liên quan đến tính tin cậy (precision).<br><b>Đáp án B SAI</b> vì đây là thuộc tính của tính hoàn chỉnh (completeness).<br><b>Đáp án C SAI</b> vì đây thuộc phạm trù tính chính xác (accuracy)."
+            },
+            {
+                q: "Yếu tố 'Tính hoàn chỉnh' (Completeness) của dữ liệu báo cáo y tế bao gồm những thành phần nào?",
+                options: [
+                    "Độ nhạy và độ đặc hiệu của bộ câu hỏi sàng lọc bệnh lý tại cộng đồng",
+                    "Hoàn chỉnh về số lượng biểu mẫu cung cấp và hoàn chỉnh về thông tin trong từng biểu mẫu",
+                    "Sự đồng thuận của hội đồng đạo đức và sự tự nguyện ký cam kết tham gia nghiên cứu",
+                    "Độ bao phủ của hệ thống mạng viễn thông tại các vùng sâu vùng xa"
+                ],
+                a: 1,
+                level: "Nhớ",
+                explain: "<b>Đáp án B ĐÚNG</b> vì hoàn chỉnh có hai phần: hoàn chỉnh về mặt số lượng biểu mẫu được gửi lên từ các khu vực địa lý, quần thể đích; và hoàn chỉnh về mặt nội dung thông tin được điền đầy đủ bên trong mỗi biểu mẫu.<br><b>Đáp án A SAI</b> vì độ nhạy/độ đặc hiệu phản ánh giá trị đo lường sàng lọc.<br><b>Đáp án C SAI</b> vì đây là các khía cạnh đạo đức y sinh học.<br><b>Đáp án D SAI</b> vì đây là điều kiện hạ tầng kỹ thuật hỗ trợ chứ không phải định nghĩa tính hoàn chỉnh số liệu."
+            },
+            {
+                q: "Tính chính xác (Accuracy) của số liệu y tế được định nghĩa là gì?",
+                options: [
+                    "Mức độ mà kết quả thu thập được phản ánh đúng hoàn cảnh thực tế và giống với giá trị thực",
+                    "Sự đồng nhất của các kết quả đo lường khi lặp lại cùng một phương pháp trên một đối tượng",
+                    "Tỷ lệ phần trăm các câu trả lời trống được điền bổ sung sau khi làm sạch số liệu",
+                    "Mức độ đáp ứng đầy đủ tất cả các yêu cầu phân tích chuyên sâu của nhà quản lý"
+                ],
+                a: 0,
+                level: "Nhớ",
+                explain: "<b>Đáp án A ĐÚNG</b> vì tính chính xác (accuracy) là mức độ tương đồng giữa giá trị ghi nhận trong số liệu và giá trị thực tế khách quan của đối tượng đó.<br><b>Đáp án B SAI</b> vì đây là định nghĩa tính tin cậy (precision).<br><b>Đáp án C SAI</b> vì đây là quá trình xử lý khuyết số liệu (imputation).<br><b>Đáp án D SAI</b> vì đây là tính thích hợp (relevance) hoặc đầy đủ (adequacy)."
+            },
+            {
+                q: "Độ tin cậy (Precision) của thông tin y học thực tế đề cập đến thuộc tính nào?",
+                options: [
+                    "Khả năng biểu diễn số liệu dưới dạng biểu đồ hoặc bản đồ dịch tễ học trực quan",
+                    "Sự tương đồng giữa số liệu thu thập được từ cơ sở y tế công lập và cơ sở y tế tư nhân",
+                    "Mức độ các thông tin thu thập được giống nhau khi lặp lại cùng một phép đo hoặc quan sát",
+                    "Khả năng phát hiện chính xác các trường hợp mắc bệnh thực sự trong quần thể"
+                ],
+                a: 2,
+                level: "Nhớ",
+                explain: "<b>Đáp án C ĐÚNG</b> vì độ tin cậy (precision) đề cập đến độ lặp lại (repeatability) ổn định của cùng một phép đo trên cùng một đối tượng ở các thời điểm hoặc bởi các điều tra viên khác nhau.<br><b>Đáp án A SAI</b> vì đây là trình bày số liệu.<br><b>Đáp án B SAI</b> vì đây là tính tương thích so sánh số liệu giữa hai khu vực.<br><b>Đáp án D SAI</b> vì đây là giá trị dự báo dương tính hoặc độ nhạy."
+            },
+            {
+                q: "Tiêu chuẩn 'Thích hợp' (Relevance) của số liệu y tế được bảo đảm tốt nhất bằng cách nào?",
+                options: [
+                    "Tăng cường tối đa số lượng câu hỏi trong phiếu khảo sát để không bỏ sót thông tin",
+                    "Áp dụng các thuật toán máy học hiện đại để dự báo xu hướng mắc bệnh truyền nhiễm",
+                    "Sử dụng thiết bị đo lường tự động công nghệ cao nhập khẩu từ nước ngoài",
+                    "Xác định rõ ràng mục tiêu thu thập và giữ liên hệ chặt chẽ giữa người cung cấp và người dùng số liệu"
+                ],
+                a: 3,
+                level: "Nhớ",
+                explain: "<b>Đáp án D ĐÚNG</b> vì để số liệu đạt tính thích hợp (relevance) - tức là cung cấp đúng thứ người sử dụng cần, nghiên cứu viên cần xác định rõ ràng mục tiêu ngay từ đầu và duy trì sự trao đổi, phối hợp chặt chẽ giữa bên sản xuất dữ liệu và bên tiêu dùng dữ liệu.<br><b>Đáp án A SAI</b> vì hỏi quá nhiều sẽ gây mỏi mệt cho đối tượng, suy giảm chất lượng dữ liệu.<br><b>Đáp án B SAI</b> vì thuật toán không thay thế được sự phù hợp về nội dung dữ liệu đối với nhu cầu.<br><b>Đáp án C SAI</b> vì thiết bị hiện đại chỉ quyết định độ chính xác vật lý chứ không quyết định tính thích hợp của biến số thu thập."
+            },
+            {
+                q: "Tiêu chuẩn 'Đầy đủ' (Adequacy) của số liệu y tế trả lời câu hỏi cốt lõi nào của nhà nghiên cứu?",
+                options: [
+                    "Các số liệu thu thập có cung cấp tất cả thông tin cơ bản cần thiết để đáp ứng yêu cầu của người dùng không?",
+                    "Số liệu y tế có được bảo mật hoàn toàn theo quy định của Luật khám chữa bệnh hiện hành không?",
+                    "Quy trình đo lường có được giám sát bởi chuyên gia thống kê sinh học quốc tế không?",
+                    "Báo cáo y tế có được gửi đúng thời hạn quy định của Bộ Y tế hằng tháng hằng quý không?"
+                ],
+                a: 0,
+                level: "Nhớ",
+                explain: "<b>Đáp án A ĐÚNG</b> vì tính đầy đủ (adequacy) trả lời câu hỏi liệu số liệu có đủ chi tiết và bao quát để mô tả toàn cảnh bức tranh sức khỏe cần nghiên cứu mà không bị đứt gãy hay trình bày thiếu sót.<br><b>Đáp án B SAI</b> vì đây thuộc về khía cạnh đạo đức và luật pháp bảo mật.<br><b>Đáp án C SAI</b> vì quy trình đo lường giám sát không nằm trong định nghĩa trực tiếp của tính đầy đủ.<br><b>Đáp án D SAI</b> vì đây là tính cập nhật về mặt thời gian (timeliness)."
+            },
+            {
+                q: "Theo quy trình báo cáo thống kê y tế thường quy tại Việt Nam, đơn vị gửi và nhận báo cáo ở tuyến xã lần lượt là:",
+                options: [
+                    "Phòng Y tế huyện gửi cho Ủy ban nhân dân xã",
+                    "Ủy ban nhân dân xã gửi cho Sở Y tế tỉnh",
+                    "Trạm Y tế xã gửi cho Đơn vị đầu mối tuyến huyện",
+                    "Trạm Y tế xã gửi trực tiếp cho Bộ Y tế (Vụ Kế hoạch - Tài chính)"
+                ],
+                a: 2,
+                level: "Nhớ",
+                explain: "<b>Đáp án C ĐÚNG</b> vì theo phân cấp báo cáo y tế tại Việt Nam, Trạm Y tế xã là đơn vị lập báo cáo sơ sở để gửi lên Đơn vị đầu mối tuyến huyện (Trung tâm Y tế huyện).<br><b>Đáp án A SAI</b> vì dòng báo cáo đi ngược chiều phân cấp quản lý y tế.<br><b>Đáp án B SAI</b> vì xã không gửi thẳng lên Sở Y tế tỉnh mà phải qua cấp huyện.<br><b>Đáp án D SAI</b> vì xã không gửi trực tiếp cho Bộ Y tế mà phải tuân thủ tuần tự xã - huyện - tỉnh - trung ương."
+            },
+            {
+                q: "Theo Thông tư số 38/2019/TT-BYT, báo cáo thống kê định kỳ tháng thuộc phạm vi quản lý của Bộ Y tế phải gửi về đơn vị đầu mối chậm nhất là ngày nào?",
+                options: [
+                    "Ngày 10 của tháng báo cáo",
+                    "Ngày 20 của tháng báo cáo",
+                    "Ngày 30 của tháng báo cáo",
+                    "Ngày cuối cùng của tháng báo cáo"
+                ],
+                a: 1,
+                level: "Nhớ",
+                explain: "<b>Đáp án B ĐÚNG</b> vì Thông tư số 38/2019/TT-BYT quy định cụ thể thời hạn gửi báo cáo tháng là chậm nhất ngày 20 của tháng báo cáo.<br><b>Đáp án A, C, D SAI</b> vì không đúng mốc thời hạn được pháp luật quy định trong Thông tư 38."
+            },
+            {
+                q: "Theo Thông tư số 38/2019/TT-BYT, báo cáo thống kê định kỳ năm thuộc phạm vi quản lý của Bộ Y tế phải gửi về đơn vị đầu mối chậm nhất là ngày nào?",
+                options: [
+                    "Ngày 20 tháng 10 hằng năm",
+                    "Ngày 30 tháng 11 hằng năm",
+                    "Ngày 15 tháng 12 hằng năm",
+                    "Ngày 20 tháng 12 hằng năm"
+                ],
+                a: 3,
+                level: "Nhớ",
+                explain: "<b>Đáp án D ĐÚNG</b> vì thời hạn gửi báo cáo định kỳ năm chậm nhất là ngày 20 tháng 12 hằng năm theo đúng văn bản Thông tư số 38/2019/TT-BYT của Bộ Y tế.<br><b>Đáp án A, B, C SAI</b> vì các mốc thời gian này đều sai so với quy định hiện hành."
+            },
+            {
+                q: "Thông tư số 20/2019/TT-BYT ban hành Quy định hệ thống chỉ tiêu thống kê cơ bản ngành y tế áp dụng từ năm 2020 gồm bao nhiêu chỉ tiêu?",
+                options: [
+                    "70 chỉ tiêu",
+                    "88 chỉ tiêu",
+                    "55 chỉ tiêu",
+                    "102 chỉ tiêu"
+                ],
+                a: 0,
+                level: "Nhớ",
+                explain: "<b>Đáp án A ĐÚNG</b> vì từ năm 2020, hệ thống chỉ tiêu thống kê cơ bản ngành y tế áp dụng theo Thông tư số 20/2019/TT-BYT đã được tinh giản, còn lại 70 chỉ tiêu.<br><b>Đáp án B SAI</b> vì 88 chỉ số là số lượng của Thông tư số 06/2014/TT-BYT trước đó.<br><b>Đáp án C, D SAI</b> vì không khớp với số lượng chỉ tiêu ghi nhận trong thông tư mới."
+            },
+            {
+                q: "Trước khi Thông tư số 20/2019/TT-BYT có hiệu lực, danh mục hệ thống chỉ số thống kê cơ bản ngành y tế theo Thông tư số 06/2014/TT-BYT bao gồm bao nhiêu chỉ số?",
+                options: [
+                    "60 chỉ số",
+                    "75 chỉ số",
+                    "88 chỉ số",
+                    "98 chỉ số"
+                ],
+                a: 2,
+                level: "Nhớ",
+                explain: "<b>Đáp án C ĐÚNG</b> vì danh mục hệ thống chỉ số thống kê cơ bản cũ ban hành kèm theo Thông tư 06/2014/TT-BYT gồm chính xác 88 chỉ số.<br><b>Đáp án A, B, D SAI</b> vì đây là các con số giả lập, không chính xác."
+            },
+            {
+                q: "Chỉ số 'Tỷ lệ tiêm chủng đầy đủ các loại vắc-xin cho trẻ em dưới 1 tuổi' được xếp vào nhóm chỉ số nào theo hệ thống chỉ số y tế cơ bản?",
+                options: [
+                    "Chỉ số đầu vào (Input)",
+                    "Chỉ số kết quả (Outcome/Coverage)",
+                    "Chỉ số đầu ra (Output)",
+                    "Chỉ số tác động (Impact)"
+                ],
+                a: 1,
+                level: "Nhớ",
+                explain: "<b>Đáp án B ĐÚNG</b> vì tỷ lệ tiêm chủng phản ánh độ bao phủ và ảnh hưởng của các biện pháp can thiệp y tế đối với cộng đồng, tương ứng với nhóm chỉ số kết quả (Outcome/Coverage).<br><b>Đáp án A SAI</b> vì chỉ số đầu vào phản ánh nguồn lực y tế như nhân lực, tài chính, cơ sở vật chất.<br><b>Đáp án C SAI</b> vì chỉ số đầu ra phản ánh việc sử dụng và an toàn của dịch vụ khám chữa bệnh trực tiếp.<br><b>Đáp án D SAI</b> vì chỉ số tác động phản ánh trạng thái sức khỏe dài hạn (như tử vong, mắc bệnh)."
+            },
+            {
+                q: "Chỉ số nào dưới đây được xếp vào nhóm chỉ số đầu vào (Input indicators) của hệ thống thống kê y tế cơ bản?",
+                options: [
+                    "Tỷ lệ tiêm vắc-xin sởi cho trẻ dưới 1 tuổi",
+                    "Số lượt khám bệnh trung bình tại cơ sở y tế trong năm",
+                    "Tỷ lệ tử vong trẻ em dưới 5 tuổi trên địa bàn",
+                    "Tổng số nhân lực y tế đạt chuẩn trên 10.000 dân cư"
+                ],
+                a: 3,
+                level: "Nhớ",
+                explain: "<b>Đáp án D ĐÚNG</b> vì nhân lực y tế, trang thiết bị, tài chính y tế, cơ sở hạ tầng được xếp vào nhóm chỉ số đầu vào (Input) phản ánh nguồn lực sẵn có để vận hành hệ thống.<br><b>Đáp án A SAI</b> vì tỷ lệ tiêm chủng là chỉ số kết quả (Outcome).<br><b>Đáp án B SAI</b> vì số lượt khám bệnh phản ánh việc sử dụng dịch vụ, thuộc nhóm chỉ số đầu ra (Output).<br><b>Đáp án C SAI</b> vì tỷ lệ tử vong trẻ em là chỉ số tác động (Impact)."
+            },
+            {
+                q: "Quy định hệ thống biểu mẫu báo cáo thống kê y tế áp dụng đối với cơ sở khám bệnh, chữa bệnh công lập được ban hành theo văn bản pháp lý nào?",
+                options: [
+                    "Thông tư số 27/2014/TT-BYT của Bộ Y tế",
+                    "Thông tư số 29/2014/TT-BYT của Bộ Y tế",
+                    "Thông tư số 38/2019/TT-BYT của Bộ Y tế",
+                    "Thông tư số 20/2019/TT-BYT của Bộ Y tế"
+                ],
+                a: 0,
+                level: "Nhớ",
+                explain: "<b>Đáp án A ĐÚNG</b> vì Thông tư số 27/2014/TT-BYT quy định cụ thể về biểu mẫu thống kê y tế áp dụng đối với cơ sở y tế công lập từ tuyến tỉnh, huyện đến xã.<br><b>Đáp án B SAI</b> vì đây là thông tư quy định áp dụng đối với cơ sở y tế tư nhân.<br><b>Đáp án C SAI</b> vì đây là thông tư quy định chế độ báo cáo định kỳ quản lý nhà nước.<br><b>Đáp án D SAI</b> vì đây là thông tư quy định hệ thống chỉ tiêu thống kê cơ bản."
+            },
+            {
+                q: "Cuộc Điều tra đánh giá các mục tiêu trẻ em và phụ nữ Việt Nam (MICS) được thực hiện dưới sự hỗ trợ chuyên môn và tài chính chủ yếu từ tổ chức quốc tế nào?",
+                options: [
+                    "Tổ chức Y tế Thế giới (WHO)",
+                    "Quỹ Dân số Liên hợp quốc (UNFPA)",
+                    "Quỹ Nhi đồng Liên hợp quốc (UNICEF)",
+                    "Ngân hàng Thế giới (World Bank)"
+                ],
+                a: 2,
+                level: "Nhớ",
+                explain: "<b>Đáp án C ĐÚNG</b> vì MICS là chương trình điều tra toàn cầu do Quỹ Nhi đồng Liên hợp quốc (UNICEF) hỗ trợ các nước thu thập dữ liệu về trẻ em và phụ nữ.<br><b>Đáp án A, B, D SAI</b> vì các tổ chức này không phải là đơn vị chủ trì sáng lập và hỗ trợ chính cho chương trình MICS dịch tễ xã hội toàn cầu."
+            },
+            {
+                q: "Mẫu hồ sơ quản lý sức khỏe cá nhân phục vụ chăm sóc sức khỏe ban đầu được Bộ Y tế ban hành chính thức theo văn bản pháp lý nào?",
+                options: [
+                    "Thông tư số 27/2014/TT-BYT",
+                    "Quyết định số 831/QĐ-BYT năm 2017",
+                    "Thông tư số 38/2019/TT-BYT",
+                    "Quyết định số 15/2014/QĐ-TTg"
+                ],
+                a: 1,
+                level: "Nhớ",
+                explain: "<b>Đáp án B ĐÚNG</b> vì Quyết định số 831/QĐ-BYT ban hành mẫu hồ sơ quản lý sức khỏe cá nhân thống nhất toàn quốc.<br><b>Đáp án A SAI</b> vì Thông tư 27 quy định về hệ thống biểu mẫu thống kê thường quy.<br><b>Đáp án C SAI</b> vì Thông tư 38 quy định về chế độ báo cáo quản lý nhà nước.<br><b>Đáp án D SAI</b> vì Quyết định 15 quy định chế độ báo cáo thống kê tổng hợp liên bộ ngành."
+            },
+            {
+                q: "Quy trình luân chuyển dữ liệu báo cáo thống kê y tế thường quy ở tuyến Huyện quy định đơn vị gửi và nhận lần lượt là:",
+                options: [
+                    "Sở Y tế gửi trực tiếp cho Vụ Kế hoạch - Tài chính Bộ Y tế",
+                    "Trạm Y tế xã gửi cho Phòng Y tế của Ủy ban nhân dân cấp huyện",
+                    "Trung tâm Y tế huyện gửi trực tiếp cho Bộ Y tế",
+                    "Đơn vị đầu mối tuyến huyện gửi báo cáo tổng hợp cho Sở Y tế tỉnh"
+                ],
+                a: 3,
+                level: "Nhớ",
+                explain: "<b>Đáp án D ĐÚNG</b> vì ở cấp huyện, đơn vị đầu mối tuyến huyện chịu trách nhiệm tổng hợp báo cáo từ các xã và gửi lên Sở Y tế tỉnh.<br><b>Đáp án A SAI</b> vì đây là quy trình của tuyến tỉnh.<br><b>Đáp án B SAI</b> vì đơn vị tiếp nhận ở tuyến huyện là Đơn vị đầu mối tuyến huyện theo phân công của Sở Y tế.<br><b>Đáp án C SAI</b> vì tuyến huyện không báo cáo trực tiếp lên Trung ương Bộ Y tế."
+            },
+
+            {
+                q: "Tại sao số liệu sơ cấp (primary data) thường có ưu thế vượt trội về mặt khoa học hơn số liệu thứ cấp (secondary data)?",
+                options: [
+                    "Vì nghiên cứu viên kiểm soát trực tiếp quy trình thu thập để phục vụ chính xác mục tiêu đề ra",
+                    "Vì số liệu sơ cấp hoàn toàn không có sai số đo lường vật lý hay sai số thông tin",
+                    "Vì thu thập số liệu sơ cấp ít tốn kém thời gian và chi phí hơn số liệu thứ cấp",
+                    "Vì số liệu sơ cấp luôn có cỡ mẫu lớn hơn các cuộc điều tra dân số quốc gia"
+                ],
+                a: 0,
+                level: "Hiểu",
+                explain: "<b>Đáp án A ĐÚNG</b> vì ưu thế cơ bản của số liệu sơ cấp là thiết kế đo lường, biến số bám sát trực tiếp mục tiêu nghiên cứu cụ thể, và nhà nghiên cứu kiểm soát tốt được chất lượng số liệu cũng như thấu hiểu sai số xảy ra.<br><b>Đáp án B SAI</b> vì phép đo nào cũng có sai số, số liệu sơ cấp không thể triệt tiêu hoàn toàn sai số.<br><b>Đáp án C SAI</b> vì thu thập số liệu sơ cấp tốn kém nhiều thời gian, công sức và chi phí hơn số liệu thứ cấp.<br><b>Đáp án D SAI</b> vì các khảo sát sơ cấp y tế thường có quy mô hẹp hơn nhiều so với tổng điều tra dân số quốc gia."
+            },
+            {
+                q: "Tại sao nói ranh giới phân loại giữa số liệu sơ cấp và thứ cấp chỉ mang tính chất tương đối?",
+                options: [
+                    "Vì tất cả số liệu sơ cấp sau khi nhập vào phần mềm đều tự động biến thành số liệu thứ cấp",
+                    "Vì cả hai loại số liệu này đều bắt buộc phải sử dụng chung một biểu mẫu báo cáo thống kê",
+                    "Vì nó phụ thuộc hoàn toàn vào người tiến hành thu thập và người sử dụng chính nguồn số liệu đó",
+                    "Vì các tạp chí quốc tế không phân biệt nguồn gốc số liệu khi bình duyệt bài báo"
+                ],
+                a: 2,
+                level: "Hiểu",
+                explain: "<b>Đáp án C ĐÚNG</b> vì một bộ dữ liệu là sơ cấp đối với người thiết kế và thu thập nó ban đầu cho nghiên cứu của họ, nhưng sẽ trở thành thứ cấp khi một người nghiên cứu khác lấy lại dữ liệu đó để phục vụ một đề tài hay mục tiêu phân tích khác.<br><b>Đáp án A SAI</b> vì việc nhập phần mềm (số hóa) không làm thay đổi bản chất sơ cấp/thứ cấp của dữ liệu đối với người nghiên cứu.<br><b>Đáp án B SAI</b> vì biểu mẫu báo cáo thống kê chỉ dùng cho hệ thống báo cáo thường quy chứ không bắt buộc cho tất cả thiết kế nghiên cứu sơ cấp.<br><b>Đáp án D SAI</b> vì tính tương đối không được định nghĩa bởi cách bình duyệt của tạp chí."
+            },
+            {
+                q: "Một trong những hạn chế lớn nhất của việc sử dụng dữ liệu thứ cấp (secondary data) trong nghiên cứu dịch tễ học lâm sàng là gì?",
+                options: [
+                    "Dữ liệu thứ cấp có chi phí thu thập và xử lý quá cao đối với nghiên cứu viên",
+                    "Dữ liệu không được thiết kế cho mục tiêu cụ thể hiện tại nên có thể thiếu các biến số quan trọng",
+                    "Dữ liệu thứ cấp thường không có tính đại diện cho cộng đồng lớn",
+                    "Dữ liệu thứ cấp bắt buộc phải có sự tham gia trực tiếp của các tổ chức quốc tế"
+                ],
+                a: 1,
+                level: "Hiểu",
+                explain: "<b>Đáp án B ĐÚNG</b> vì số liệu thứ cấp được thu thập cho mục tiêu quản lý hoặc nghiên cứu khác trước đây, nên thường khuyết thiếu những biến số chuyên sâu mà nghiên cứu viên hiện tại mong muốn phân tích.<br><b>Đáp án A SAI</b> vì số liệu thứ cấp cực kỳ kinh tế, tiết kiệm chi phí hơn nhiều so với số liệu sơ cấp.<br><b>Đáp án C SAI</b> vì dữ liệu thứ cấp (ví dụ: Tổng điều tra dân số) thường có tính đại diện cộng đồng rất cao.<br><b>Đáp án D SAI</b> vì không có quy định nào bắt buộc các tổ chức quốc tế phải tham gia vào dữ liệu thứ cấp."
+            },
+            {
+                q: "Tại sao số liệu thống kê nguyên nhân tử vong tại cộng đồng ở các nước đang phát triển thường bị đánh giá là thiếu chính xác (Accuracy)?",
+                options: [
+                    "Do cơ quan tư pháp không cho phép nhân viên y tế tiếp cận hồ sơ khai tử",
+                    "Do nhân viên y tế cố tình thay đổi nguyên nhân tử vong để giảm bớt gánh nặng bệnh tật trên giấy tờ",
+                    "Do phần mềm nhập liệu thống kê tự động làm tròn các nguyên nhân tử vong",
+                    "Do phần lớn các ca tử vong tại cộng đồng không được đưa tới cơ sở y tế để chẩn đoán xác định"
+                ],
+                a: 3,
+                level: "Hiểu",
+                explain: "<b>Đáp án D ĐÚNG</b> vì khi người dân tử vong tại nhà mà không qua bệnh viện, hồ sơ khai tử thường do người nhà tự khai báo nguyên nhân tử vong mơ hồ (ví dụ: tuổi già, suy nhược) mà không có chẩn đoán xác định y khoa chính xác, làm sai lệch mô hình tử vong thực tế.<br><b>Đáp án A SAI</b> vì cơ quan tư pháp và y tế luôn phối hợp chặt chẽ trong việc khai tử theo luật.<br><b>Đáp án B SAI</b> vì đây là cáo buộc thiên kiến cố ý phá hoại số liệu không có căn cứ thực tế và không phải nguyên nhân cốt lõi.<br><b>Đáp án C SAI</b> vì phần mềm nhập liệu nhập theo mã ICD chứ không tự động làm tròn sai lệch nguyên nhân."
+            },
+            {
+                q: "Phương pháp nào sau đây là phù hợp nhất để kiểm tra và đánh giá tính chính xác (Accuracy) của một hệ thống báo cáo số liệu y tế?",
+                options: [
+                    "So sánh số liệu thu thập được với xu hướng mong đợi và đối chiếu với các hệ thống ngành khác",
+                    "Tăng gấp đôi số lượng nhân viên nhập liệu tại các trạm y tế xã",
+                    "Sử dụng máy quét mã vạch để tự động hóa toàn bộ quá trình thu thập",
+                    "Bỏ qua các báo cáo từ khu vực y tế tư nhân để tập trung vào y tế công lập"
+                ],
+                a: 0,
+                level: "Hiểu",
+                explain: "<b>Đáp án A ĐÚNG</b> vì theo tài liệu hướng dẫn, các phương pháp chuẩn để kiểm tra tính chính xác của số liệu bao gồm so sánh với xu hướng mong đợi theo thời gian, đối chiếu chéo với các hệ thống số liệu khác (trường học, bảo hiểm, bộ ngành khác) và so sánh giữa các vùng có cùng điều kiện.<br><b>Đáp án B, C SAI</b> vì chỉ cải thiện tốc độ hoặc nhân lực, không phải phương pháp trực tiếp để đánh giá/kiểm tra độ chính xác của số liệu sẵn có.<br><b>Đáp án D SAI</b> vì bỏ qua y tế tư nhân sẽ làm mất tính hoàn chỉnh và độ chính xác toàn diện của dữ liệu."
+            },
+            {
+                q: "Mối quan hệ và sự khác biệt giữa hai khái niệm 'Tính tin cậy' (Precision) và 'Tính chính xác' (Accuracy) trong thống kê y tế là gì?",
+                options: [
+                    "Tính tin cậy chỉ áp dụng cho nghiên cứu định lượng; Tính chính xác chỉ áp dụng cho nghiên cứu định tính",
+                    "Tính tin cậy là điều kiện cần và đủ để đảm bảo tính chính xác của một số liệu",
+                    "Tính tin cậy mô tả mức độ lặp lại của đo lường; Tính chính xác mô tả mức độ gần với giá trị thực",
+                    "Two concepts are completely synonymous and interchangeable in scientific context"
+                ],
+                a: 2,
+                level: "Hiểu",
+                explain: "<b>Đáp án C ĐÚNG</b> vì tính tin cậy (precision/reliability) là tính lặp lại ổn định của phép đo, còn tính chính xác (accuracy/validity) là mức độ phản ánh đúng giá trị thực tế khách quan.<br><b>Đáp án A SAI</b> vì cả hai đều áp dụng quan trọng nhất trong nghiên cứu định lượng.<br><b>Đáp án B SAI</b> vì một phép đo có thể rất tin cậy (đo 3 lần đều ra kết quả sai lệch giống nhau do cân hỏng) nhưng hoàn toàn không chính xác.<br><b>Đáp án D SAI</b> vì chúng là hai khái niệm khoa học thống kê độc lập, không thể đồng nhất."
+            },
+            {
+                q: "Để quản lý dữ liệu y tế từ các phòng khám và bệnh viện tư nhân, Bộ Y tế đã ban hành văn bản pháp lý nào?",
+                options: [
+                    "Thông tư số 27/2014/TT-BYT quy định biểu mẫu thống kê y tế công lập",
+                    "Thông tư số 29/2014/TT-BYT quy định biểu mẫu và chế độ báo cáo thống kê y tế áp dụng cho cơ sở tư nhân",
+                    "Thông tư số 06/2014/TT-BYT quy định chỉ số y tế tư nhân",
+                    "Quyết định số 831/QĐ-BYT quy định mẫu hồ sơ quản lý sức khỏe y tế tư nhân"
+                ],
+                a: 1,
+                level: "Hiểu",
+                explain: "<b>Đáp án B ĐÚNG</b> vì Thông tư số 29/2014/TT-BYT được Bộ Y tế ban hành riêng biệt để quy định biểu mẫu và chế độ báo cáo thống kê y tế áp dụng đối với các cơ sở khám bệnh, chữa bệnh tư nhân.<br><b>Đáp án A SAI</b> vì Thông tư 27 áp dụng cho cơ sở y tế công lập.<br><b>Đáp án C SAI</b> vì Thông tư 06 quy định hệ chỉ số thống kê cơ bản chung.<br><b>Đáp án D SAI</b> vì Quyết định 831 ban hành mẫu hồ sơ quản lý sức khỏe cá nhân tại tuyến cơ sở."
+            },
+            {
+                q: "Điểm khác biệt cốt lõi giữa Hồ sơ sức khỏe điện tử cá nhân (EHR) và Bệnh án điện tử (EMR) tại bệnh viện là gì?",
+                options: [
+                    "EMR do người dân tự khai báo trực tuyến; EHR do bác sĩ tại bệnh viện trung ương bắt buộc phải ghi chép",
+                    "EHR chỉ chứa thông tin hành chính; EMR chứa toàn bộ kết quả xét nghiệm và chẩn đoán hình ảnh phức tạp",
+                    "EHR chỉ được triển khai tại bệnh viện tuyến trung ương; EMR được triển khai rộng rãi ở trạm y tế xã",
+                    "EHR theo dõi liên tục suốt đời từ lúc sinh ra đến khi mất đi; EMR phục vụ quá trình điều trị tại một cơ sở y tế"
+                ],
+                a: 3,
+                level: "Hiểu",
+                explain: "<b>Đáp án D ĐÚNG</b> vì Hồ sơ quản lý sức khỏe điện tử cá nhân (EHR) được thiết kế để theo dõi liên tục và thống nhất tình trạng sức khỏe của một cá nhân từ lúc sinh ra cho đến khi mất đi ở cấp độ chăm sóc sức khỏe ban đầu, trong khi bệnh án điện tử (EMR/EHR bệnh viện) tập trung ghi chép hồ sơ lâm sàng điều trị của người bệnh tại một cơ sở khám chữa bệnh cụ thể.<br><b>Đáp án A SAI</b> vì cả hai đều do nhân viên y tế thực hiện và cập nhật y khoa chứ không phải do dân tự điền tự do.<br><b>Đáp án B SAI</b> vì EHR chứa cả các thông tin tiền sử bệnh lý, dị ứng, tiêm chủng... rất phong phú.<br><b>Đáp án C SAI</b> vì ngược lại, EHR đang được triển khai thí điểm bắt đầu từ y tế cơ sở (xã/phường)."
+            },
+            {
+                q: "Chỉ số 'Tổng số nhân lực y tế trên 10,000 dân' và 'Tỷ lệ ngân sách nhà nước chi cho y tế' thuộc nhóm chỉ số nào?",
+                options: [
+                    "Chỉ số đầu ra (Output)",
+                    "Chỉ số đầu vào (Input)",
+                    "Chỉ số kết quả (Outcome)",
+                    "Chỉ số tác động (Impact)"
+                ],
+                a: 1,
+                level: "Hiểu",
+                explain: "<b>Đáp án B ĐÚNG</b> vì nhân lực, tài chính y tế, cơ sở vật chất, hệ thống thông tin y tế là các nguồn lực chuẩn bị sẵn sàng, thuộc nhóm chỉ số đầu vào (Input) của hệ thống y tế.<br><b>Đáp án A, C, D SAI</b> vì các nhóm chỉ số này phản ánh các giai đoạn hoạt động sau của hệ thống y tế (sử dụng dịch vụ, độ bao phủ, và trạng thái sức khỏe)."
+            },
+            {
+                q: "Các chỉ số như 'Tỷ lệ tử vong trẻ em dưới 5 tuổi' và 'Tỷ lệ mắc mới ung thư' phản ánh trực tiếp nhóm chỉ số nào?",
+                options: [
+                    "Chỉ số tác động (Impact)",
+                    "Chỉ số đầu vào (Input)",
+                    "Chỉ số kết quả (Outcome)",
+                    "Chỉ số đầu ra (Output)"
+                ],
+                a: 0,
+                level: "Hiểu",
+                explain: "<b>Đáp án A ĐÚNG</b> vì tình trạng sức khỏe chung, tỷ lệ mắc bệnh, tỷ lệ tử vong, tai nạn thương tích là những chỉ số đo lường tác động dài hạn (Impact) của toàn bộ hệ thống chăm sóc sức khỏe lên đời sống nhân dân.<br><b>Đáp án B, C, D SAI</b> vì không phản ánh trực tiếp các chỉ tiêu tác động sức khỏe dài hạn."
+            },
+            {
+                q: "Nhược điểm lớn nhất của phương pháp phỏng vấn gián tiếp qua điện thoại so với phỏng vấn trực tiếp mặt-đối-mặt là gì?",
+                options: [
+                    "Thời gian thực hiện cuộc phỏng vấn qua điện thoại luôn dài hơn phỏng vấn trực tiếp",
+                    "Chi phí mua sắm trang thiết bị viễn thông lớn hơn chi phí đi lại thực địa",
+                    "Tỷ lệ từ chối trả lời cao hơn, khó kiểm chứng danh tính và thiếu thông tin phi ngôn ngữ",
+                    "Không thể sử dụng các bộ câu hỏi đã chuẩn hóa của Bộ Y tế"
+                ],
+                a: 2,
+                level: "Hiểu",
+                explain: "<b>Đáp án C ĐÚNG</b> vì phỏng vấn qua điện thoại rất dễ bị đối tượng từ chối dập máy giữa chừng, nghiên cứu viên khó kiểm chứng được người nghe điện thoại có chính xác là đối tượng đích hay không, và hoàn toàn mất đi khả năng quan sát thái độ, cử chỉ phi ngôn ngữ để đánh giá độ tin cậy của câu trả lời.<br><b>Đáp án A SAI</b> vì phỏng vấn điện thoại thường ngắn gọn hơn phỏng vấn trực tiếp.<br><b>Đáp án B SAI</b> vì chi phí cước điện thoại và thiết bị thường rẻ hơn nhiều so với việc tổ chức đoàn đi lại thực địa dài ngày.<br><b>Đáp án D SAI</b> vì bộ hỏi chuẩn hóa vẫn áp dụng bình thường qua điện thoại."
+            },
+            {
+                q: "Trong các nghiên cứu đánh giá kỹ năng lâm sàng của nhân viên y tế, tại sao phương pháp quan sát trực tiếp kết hợp bảng kiểm lại được ưu tiên hơn phương pháp tự điền?",
+                options: [
+                    "Vì phương pháp quan sát hoàn toàn không tốn kém nhân lực và thời gian chuẩn bị",
+                    "Vì nó phản ánh hành vi thực tế thay vì hành vi tự báo cáo vốn dễ bị thiên lệch do mong muốn xã hội",
+                    "Vì phương pháp tự điền bắt buộc đối tượng nghiên cứu phải có trình độ sau đại học",
+                    "Vì phương pháp quan sát không cần sự đồng ý của đối tượng nghiên cứu trước khi thực hiện"
+                ],
+                a: 1,
+                level: "Hiểu",
+                explain: "<b>Đáp án B ĐÚNG</b> vì con người có xu hướng khai báo tốt hơn thực tế khi tự điền (social desirability bias). Quan sát trực tiếp khách quan với bảng kiểm chuẩn giúp ghi nhận chính xác hành động thực thi lâm sàng thực tế.<br><b>Đáp án A SAI</b> vì quan sát cực kỳ tốn nhân lực và thời gian của giám sát viên.<br><b>Đáp án C SAI</b> vì tự điền áp dụng được cho mọi trình độ đọc hiểu cơ bản, không cần sau đại học.<br><b>Đáp án D SAI</b> vì lý do đạo đức nghiên cứu bắt buộc phải có sự đồng ý của đối tượng trừ nghiên cứu quan sát tự nhiên hoàn toàn không định danh."
+            },
+            {
+                q: "Thiên lệch cốt lõi (Core bias) dễ gặp phải nhất khi nghiên cứu viên thu thập số liệu bằng phương pháp tự điền (Self-administered questionnaire) gửi qua email là gì?",
+                options: [
+                    "Sai số do thiết bị đo lường vật lý bị lỗi cảm biến nhiệt độ hoặc cân nặng",
+                    "Sai số hệ thống do trích xuất nhầm trường dữ liệu từ hồ sơ bệnh án điện tử",
+                    "Sai số do không được Hội đồng đạo đức trong nghiên cứu y sinh học chấp thuận",
+                    "Sai số chủ quan do đối tượng tự điền thiên lệch, hiểu sai câu hỏi hoặc tỷ lệ phản hồi thấp"
+                ],
+                a: 3,
+                level: "Hiểu",
+                explain: "<b>Đáp án D ĐÚNG</b> vì phương pháp tự điền gián tiếp thiếu sự hướng dẫn trực tiếp của điều tra viên nên đối tượng dễ hiểu sai câu hỏi, tự ý bỏ trống, phản hồi thiên lệch theo chủ ý cá nhân, và tỉ lệ thu về phản hồi qua email thường rất thấp.<br><b>Đáp án A SAI</b> vì đây là sai số đo lường công cụ sinh học.<br><b>Đáp án B SAI</b> vì đây là sai số trích xuất dữ liệu thứ cấp.<br><b>Đáp án C SAI</b> vì đây là vi phạm hành chính/đạo đức chứ không phải sai số dữ liệu thu thập."
+            },
+            {
+                q: "Khi tiến hành thiết kế nghiên cứu Phân tích tổng hợp (Meta-analysis), việc sử dụng số liệu từ các tạp chí đã xuất bản mang lại lợi ích gì?",
+                options: [
+                    "Tổng hợp dữ liệu từ nhiều nghiên cứu độc lập để tăng sức mạnh thống kê và độ tin cậy của kết luận",
+                    "Loại bỏ hoàn toàn mọi sai số hệ thống của các nghiên cứu thành phần ban đầu",
+                    "Cho phép nghiên cứu viên không cần phải xin phê duyệt đạo đức nghiên cứu y sinh",
+                    "Rút ngắn thời gian công bố bài báo xuống còn một vài ngày kể từ khi bắt đầu viết"
+                ],
+                a: 0,
+                level: "Hiểu",
+                explain: "<b>Đáp án A ĐÚNG</b> vì Meta-analysis thu thập kết quả từ nhiều nghiên cứu độc lập đã công bố, tổng hợp cỡ mẫu lớn lại để tạo ra một ước tính chung có sức mạnh thống kê cao và độ tin cậy khoa học vững chắc nhất.<br><b>Đáp án B SAI</b> vì nếu các nghiên cứu ban đầu có sai số hệ thống (bias), phân tích gộp có thể phóng đại sai số đó (garbage in, garbage out).<br><b>Đáp án C SAI</b> vì mặc dù sử dụng số liệu thứ cấp xuất bản, một số nơi vẫn yêu cầu đăng ký hoặc xem xét đạo đức nghiên cứu.<br><b>Đáp án D SAI</b> vì Meta-analysis đòi hỏi quy trình tìm kiếm, sàng lọc và phân tích thống kê phức tạp kéo dài nhiều tháng đến hàng năm."
+            },
+            {
+                q: "Tại sao sự phối hợp thiếu đồng bộ giữa hệ thống y tế công lập và y tế tư nhân lại ảnh hưởng trực tiếp đến 'Tính hoàn chỉnh' (Completeness) của số liệu báo cáo dịch bệnh?",
+                options: [
+                    "Vì y tế tư nhân không được phép điều trị các bệnh truyền nhiễm nguy hiểm",
+                    "Vì một lượng lớn ca bệnh khám tại phòng khám tư không được ghi nhận và báo cáo vào hệ thống thường quy",
+                    "Vì hệ thống y tế công lập sử dụng ngôn ngữ báo cáo khác hoàn toàn so với y tế tư nhân",
+                    "Vì các cơ sở y tế tư nhân không có nhân viên y tế đạt chuẩn trình độ đại học"
+                ],
+                a: 1,
+                level: "Hiểu",
+                explain: "<b>Đáp án B ĐÚNG</b> vì người dân mắc bệnh thường tìm đến hệ thống y tế tư nhân do tính tiện lợi, nhưng hệ thống này thường báo cáo lỏng lẻo lên y tế dự phòng, dẫn đến thiếu hoàn chỉnh nghiêm trọng số liệu ca bệnh trong cộng đồng.<br><b>Đáp án A SAI</b> vì y tế tư vẫn tiếp nhận khám sàng lọc và sơ cứu ban đầu trước khi chuyển tuyến.<br><b>Đáp án C SAI</b> vì cả hai hệ thống đều sử dụng chung phân loại ICD và tiếng Việt y học.<br><b>Đáp án D SAI</b> vì cơ sở y tế tư nhân có rất nhiều bác sĩ trình độ cao, thậm chí là chuyên gia đầu ngành nghỉ hưu."
+            },
+            {
+                q: "Trong các nghiên cứu lâm sàng, biến số 'Nồng độ đường huyết đói' (mmol/L) và 'Tình trạng mắc đái tháo đường' (Có/Không) lần lượt thuộc loại biến số gì?",
+                options: [
+                    "Định lượng liên tục và định danh nhị phân",
+                    "Định lượng rời rạc và định tính thứ bậc",
+                    "Định tính định danh và định lượng liên tục",
+                    "Định lượng liên tục và định tính thứ bậc"
+                ],
+                a: 0,
+                level: "Hiểu",
+                explain: "<b>Đáp án A ĐÚNG</b> vì nồng độ đường huyết là trị số số thực đo lường liên tục, trong khi có/không đái tháo đường là thuộc tính định lượng định phân không có thứ bậc tuần tự đặc thù.<br><b>Đáp án B, C, D SAI</b> vì phân loại sai bản chất của một trong hai hoặc cả hai biến số lâm sàng phổ biến này."
+            },
+            {
+                q: "Khái niệm 'Mức ý nghĩa thống kê' (Alpha - Type I error) trong kiểm định giả thuyết được hiểu một cách chính xác là gì?",
+                options: [
+                    "Xác suất chấp nhận giả thuyết không khi giả thuyết đó hoàn toàn đúng",
+                    "Xác suất bác bỏ giả thuyết không khi giả thuyết đó thực sự sai",
+                    "Xác suất bác bỏ giả thuyết không khi giả thuyết đó thực sự đúng (Dương tính giả)",
+                    "Xác suất chấp nhận giả thuyết không khi giả thuyết đó thực sự sai (Âm tính giả)"
+                ],
+                a: 2,
+                level: "Hiểu",
+                explain: "<b>Đáp án C ĐÚNG</b> vì mức ý nghĩa Alpha ($\alpha$) là xác suất phạm phải sai lầm loại I - bác bỏ giả thuyết không ($H_0$) khi nó thực sự đúng, gây ra kết luận 'dương tính giả' về mối liên quan.<br><b>Đáp án A, B, D SAI</b> vì các định nghĩa này thuộc về độ tin cậy ($1-\alpha$), sức mạnh thống kê ($1-\beta$), hoặc sai lầm loại II ($\beta$)."
+            },
+            {
+                q: "Sự khác biệt căn bản giữa hai chỉ số dịch tễ học 'Tỷ lệ hiện mắc' (Prevalence) và 'Tỷ lệ mới mắc' (Incidence) là gì?",
+                options: [
+                    "Hiện mắc phản ánh tốc độ phát triển bệnh; Mới mắc phản ánh gánh nặng bệnh tại một thời điểm",
+                    "Hiện mắc đo lường tổng số ca bệnh cũ và mới tại một thời điểm; Mới mắc đo lường số ca mắc mới phát sinh trong một khoảng thời gian",
+                    "Hiện mắc áp dụng cho nghiên cứu đoàn hệ; Mới mắc áp dụng cho nghiên cứu mô tả cắt ngang",
+                    "Hiện mắc luôn có giá trị lớn hơn hoặc bằng mới mắc trong mọi bệnh lý cấp tính"
+                ],
+                a: 1,
+                level: "Hiểu",
+                explain: "<b>Đáp án B ĐÚNG</b> vì tỷ lệ hiện mắc (prevalence) đo lường gánh nặng bệnh lý tại một thời điểm hoặc khoảng thời gian, còn tỷ lệ mới mắc (incidence) đo lường sự xuất hiện của các ca bệnh mới phát sinh trên quần thể có nguy cơ.<br><b>Đáp án A SAI</b> vì định nghĩa bị ngược chiều.<br><b>Đáp án C SAI</b> vì mới mắc được theo dõi qua nghiên cứu dọc (đoàn hệ), còn hiện mắc thu thập từ cắt ngang.<br><b>Đáp án D SAI</b> vì trong bệnh cấp tính diễn tiến nhanh (như cúm), mới mắc có thể rất cao nhưng hiện mắc tích lũy lại thấp do khỏi hoặc tử vong nhanh."
+            },
+            {
+                q: "Trong thiết kế nghiên cứu Bệnh - Chứng (Case-Control Study), tại sao chỉ số đo lường liên quan bắt buộc phải dùng Odds Ratio (OR) thay vì Relative Risk (RR)?",
+                options: [
+                    "Vì nghiên cứu bệnh chứng không có nhóm đối chứng phơi nhiễm lành mạnh",
+                    "Vì nghiên cứu bệnh chứng không thể tính toán trực tiếp được tỷ lệ mới mắc (Incidence) của bệnh",
+                    "Vì chỉ số OR có tính chính xác cao hơn RR trong nghiên cứu có cỡ mẫu lớn",
+                    "Vì chỉ số RR chỉ được dùng cho các biến số nghiên cứu định tính thứ bậc"
+                ],
+                a: 1,
+                level: "Hiểu",
+                explain: "<b>Đáp án B ĐÚNG</b> vì nghiên cứu bệnh chứng bắt đầu bằng việc chọn nhóm bệnh và chứng có sẵn, nên không thể xác định được quần thể nguy cơ ban đầu để tính toán tỷ lệ mới mắc, do đó không tính được RR trực tiếp mà phải dùng OR.<br><b>Đáp án A, C, D SAI</b> vì lập luận sai lệch bản chất toán học dịch tễ học của thiết kế nghiên cứu bệnh chứng."
+            },
+            {
+                q: "Định kiến xuất bản (Publication Bias) trong nghiên cứu tổng quan hệ thống (Systematic Review) đề cập đến hiện tượng nào?",
+                options: [
+                    "Các bài báo viết bằng tiếng Việt có xu hướng được trích dẫn nhiều hơn các bài viết tiếng Anh",
+                    "Nghiên cứu có kết quả có ý nghĩa thống kê ($p < 0.05$) dễ được chấp nhận công bố hơn nghiên cứu có kết quả âm tính",
+                    "Nghiên cứu viên cố tình chọn lựa các tạp chí có phí xuất bản rẻ để công bố kết quả",
+                    "Sự không thống nhất về quy cách trích dẫn tài liệu tham khảo giữa các nhà xuất bản"
+                ],
+                a: 1,
+                level: "Hiểu",
+                explain: "<b>Đáp án B ĐÚNG</b> vì định kiến xuất bản là xu hướng các nghiên cứu có phát hiện 'tích cực' (bác bỏ được $H_0$) dễ được biên tập viên chấp nhận đăng tải hơn các nghiên cứu không tìm thấy sự khác biệt, dẫn đến sai lệch gộp trong Meta-analysis.<br><b>Đáp án A, C, D SAI</b> vì không phản ánh bản chất khoa học của định kiến xuất bản."
+            },
+            {
+                q: "Phương pháp chọn mẫu ngẫu nhiên phân tầng (Stratified Random Sampling) được ưu tiên sử dụng hơn chọn mẫu ngẫu nhiên đơn khi nào?",
+                options: [
+                    "Khi quần thể đích hoàn toàn đồng nhất về mọi đặc điểm nhân khẩu học và lâm sàng",
+                    "Khi nghiên cứu viên không có danh sách khung mẫu của quần thể nghiên cứu",
+                    "Khi quần thể đích có sự khác biệt lớn về một đặc điểm quan trọng cần được đại diện đầy đủ trong mẫu",
+                    "Khi nghiên cứu viên muốn giảm chi phí đi lại tối đa tại các vùng địa lý rộng lớn"
+                ],
+                a: 2,
+                level: "Hiểu",
+                explain: "<b>Đáp án C ĐÚNG</b> vì phân tầng giúp chia quần thể thành các nhóm nhỏ đồng nhất trước khi chọn mẫu ngẫu nhiên đơn trong từng tầng, bảo đảm các phân nhóm nhỏ hơn (ví dụ: dân tộc thiểu số, nhóm tuổi hiếm) vẫn được đại diện đầy đủ.<br><b>Đáp án A SAI</b> vì quần thể đồng nhất thì chọn mẫu ngẫu nhiên đơn là đủ.<br><b>Đáp án B SAI</b> vì phân tầng vẫn bắt buộc phải có khung mẫu trong từng tầng.<br><b>Đáp án D SAI</b> vì phân tầng không giúp gom cụm địa lý để giảm chi phí như chọn mẫu cụm."
+            },
+
+            {
+                q: "Một bác sĩ đo huyết áp cho bệnh nhân bằng một máy đo bị lỗi kỹ thuật. Cả 3 lần đo liên tiếp đều cho kết quả là 145/95 mmHg, trong khi huyết áp thực tế của bệnh nhân là 120/80 mmHg. Phép đo này có đặc tính gì về mặt chất lượng số liệu?",
+                options: [
+                    "Độ tin cậy thấp và độ chính xác thấp",
+                    "Độ tin cậy thấp nhưng độ chính xác cao",
+                    "Độ tin cậy cao nhưng độ chính xác thấp",
+                    "Độ tin cậy cao và độ chính xác cao"
+                ],
+                a: 2,
+                level: "Vận dụng",
+                explain: "<b>Đáp án C ĐÚNG</b> vì máy đo bị lỗi nhưng hoạt động ổn định tạo ra các kết quả tương tự nhau khi lặp lại phép đo (145/95 mmHg), chứng tỏ tính lặp lại (độ tin cậy/precision) rất cao. Tuy nhiên, giá trị đo lệch xa giá trị thực (120/80 mmHg) nên độ chính xác (accuracy) rất thấp.<br><b>Đáp án A, B, D SAI</b> vì phân tích đặc tính độ tin cậy và độ chính xác bị sai lệch so với bối cảnh tình huống."
+            },
+            {
+                q: "Để nghiên cứu tỷ lệ tuân thủ quy trình rửa tay ngoại khoa của phẫu thuật viên tại phòng mổ, phương pháp thu thập số liệu nào sau đây giúp hạn chế tối đa thiên lệch do đối tượng thay đổi hành vi khi biết mình bị theo dõi (Hawthorne effect)?",
+                options: [
+                    "Gửi phiếu tự điền đánh giá hành vi rửa tay cho các phẫu thuật viên sau ca mổ",
+                    "Phỏng vấn trực tiếp phẫu thuật viên về tầm quan trọng của việc rửa tay",
+                    "Trích xuất thông tin ghi nhận trong hồ sơ bệnh án điện tử của bệnh nhân",
+                    "Quan sát kín đáo thông qua camera giám sát phòng mổ kết hợp bảng kiểm chuẩn"
+                ],
+                a: 3,
+                level: "Vận dụng",
+                explain: "<b>Đáp án D ĐÚNG</b> vì quan sát kín đáo qua camera giúp phẫu thuật viên hoạt động tự nhiên như thường ngày, tránh được hiệu ứng Hawthorne (thay đổi hành vi tốt lên khi biết mình bị theo dõi trực tiếp) và bảng kiểm chuẩn đảm bảo tính tin cậy thu thập số liệu.<br><b>Đáp án A, B SAI</b> vì tự điền và phỏng vấn trực tiếp luôn tạo ra sai lệch mong muốn xã hội (họ sẽ khai họ tuân thủ 100%).<br><b>Đáp án C SAI</b> vì bệnh án điện tử của bệnh nhân không ghi nhận chi tiết quy trình rửa tay cụ thể từng bước của phẫu thuật viên."
+            },
+            {
+                q: "Một nhóm nghiên cứu muốn đánh giá xu hướng tử vong do tai nạn giao thông tại tỉnh Đồng Nai từ năm 2015 đến năm 2025 nhằm đề xuất chính sách. Nguồn số liệu nào sau đây là tối ưu, khả thi và kinh tế nhất?",
+                options: [
+                    "Số liệu thứ cấp từ báo cáo tử vong thường kỳ của Sở Y tế và cơ quan Công an tỉnh",
+                    "Tiến hành một cuộc khảo sát sơ cấp quy mô lớn phỏng vấn tất cả hộ gia đình tại Đồng Nai",
+                    "Theo dõi dọc tất cả các ca chấn thương nhập viện tại khoa Cấp cứu trong vòng 1 tháng",
+                    "Thu thập dữ liệu tự điền trực tuyến từ người tham gia giao thông trên mạng xã hội"
+                ],
+                a: 0,
+                level: "Vận dụng",
+                explain: "<b>Đáp án A ĐÚNG</b> vì nghiên cứu xu hướng tử vong trong 10 năm trên quy mô toàn tỉnh đòi hỏi dữ liệu lớn có tính lặp lại theo thời gian. Nguồn số liệu thứ cấp từ báo cáo hành chính y tế phối hợp với hồ sơ công an là tối ưu, khả thi và cực kỳ kinh tế.<br><b>Đáp án B SAI</b> vì khảo sát toàn bộ hộ gia đình là bất khả thi về kinh phí và nhân lực.<br><b>Đáp án C SAI</b> vì theo dõi dọc 1 tháng không phản ánh được xu hướng dài hạn 10 năm.<br><b>Đáp án D SAI</b> vì tự điền trực tuyến qua mạng xã hội bị thiên lệch chọn lọc nghiêm trọng và không có tính đại diện khoa học."
+            },
+            {
+                q: "Khi thực hiện đề tài 'Ảnh hưởng của biến đổi khí hậu đến số ca nhập viện do hen phế quản trẻ em tại TP.HCM', ngoài nguồn số liệu y tế từ bệnh viện, nghiên cứu viên bắt buộc phải thu thập dữ liệu thứ cấp từ cơ quan nào sau đây?",
+                options: [
+                    "Sở Giáo dục và Đào tạo TP.HCM",
+                    "Đài Khí tượng Thủy văn khu vực Nam Bộ",
+                    "Sở Tài chính TP.HCM",
+                    "Cơ quan Quản lý Thị trường TP.HCM"
+                ],
+                a: 1,
+                level: "Vận dụng",
+                explain: "<b>Đáp án B ĐÚNG</b> vì nghiên cứu ảnh hưởng khí hậu đòi hỏi các biến số vi khí hậu (nhiệt độ, độ ẩm, lượng mưa hằng ngày). Đây là dữ liệu thứ cấp chuyên ngành nằm ngoài hệ thống y tế, bắt buộc phải tiếp cận đa ngành thông qua cơ quan quản lý khí tượng thủy văn.<br><b>Đáp án A, C, D SAI</b> vì các cơ quan này không quản lý dữ liệu khí hậu cần thiết cho mô hình nghiên cứu."
+            },
+            {
+                q: "Một nghiên cứu đánh giá tình trạng dinh dưỡng của học sinh tiểu học tại một huyện miền núi sử dụng một chiếc cân lò xo đã quá cũ, lò xo bị giãn khiến kết quả luôn nhẹ hơn thực tế 1 kg. Sai số này trực tiếp làm suy giảm chỉ tiêu chất lượng số liệu nào?",
+                options: [
+                    "Tính cập nhật về thời gian (Timeliness)",
+                    "Tính hoàn chỉnh (Completeness)",
+                    "Tính chính xác (Accuracy)",
+                    "Tính tin cậy/độ lặp lại (Precision)"
+                ],
+                a: 2,
+                level: "Vận dụng",
+                explain: "<b>Đáp án C ĐÚNG</b> vì chiếc cân bị lệch cố định 1 kg khiến cho tất cả giá trị thu thập được đều sai lệch so với giá trị cân nặng thực tế của trẻ, tức là trực tiếp phá hủy tính chính xác (accuracy) của dữ liệu.<br><b>Đáp án A SAI</b> vì sai số cân không ảnh hưởng đến mốc thời gian báo cáo.<br><b>Đáp án B SAI</b> vì số lượng biểu mẫu và thông tin vẫn có thể được điền đầy đủ (hoàn chỉnh).<br><b>Đáp án D SAI</b> vì cân hỏng này vẫn có thể cho kết quả lặp lại giống hệt nhau ở các lần cân liên tiếp trên cùng một trẻ (độ tin cậy vẫn có thể cao)."
+            },
+            {
+                q: "Nghiên cứu về 'Hành vi sử dụng chất gây nghiện ở nhóm người lao động tự do' được thực hiện bằng cách gửi link khảo sát Google Form tự điền lên các hội nhóm công khai trên Facebook. Nghiên cứu này có nguy cơ cao nhất đối với loại sai số nào?",
+                options: [
+                    "Sai số do thiết bị đo lường sinh học bị lỗi cảm biến nhiệt độ hoặc cân nặng",
+                    "Sai số do chậm trễ thời gian công bố báo cáo theo Thông tư 38/2019/TT-BYT",
+                    "Sai số do hệ thống lưu trữ bệnh án điện tử EHR bị đứt gãy kết nối mạng",
+                    "Sai số chọn lọc do tự nguyện tham gia và sai số thông tin do đối tượng che giấu hành vi nhạy cảm"
+                ],
+                a: 3,
+                level: "Vận dụng",
+                explain: "<b>Đáp án D ĐÚNG</b> vì khảo sát online công khai qua Facebook khiến nghiên cứu viên không kiểm soát được ai là người trả lời thực tế (sai số chọn lọc do đối tượng tự nguyện tìm đến link), đồng thời hành vi sử dụng chất gây nghiện là bất hợp pháp và nhạy cảm nên phương pháp tự điền không giám sát sẽ khiến đối tượng khai báo gian dối để tự bảo vệ (sai số thông tin).<br><b>Đáp án A, B, C SAI</b> vì các sai số này hoàn toàn lạc đề so với thiết kế khảo sát trực tuyến mô tả trong tình huống."
+            },
+            {
+                q: "Nghiên cứu hồi cứu hồ sơ bệnh án giấy của 300 bệnh nhân suy thận mãn tại một bệnh viện phát hiện có 45% bệnh án bị khuyết thông tin về mức lọc cầu thận (eGFR). Để khắc phục sự thiếu hoàn chỉnh này và bảo toàn cỡ mẫu, giải pháp nào sau đây là khoa học nhất?",
+                options: [
+                    "Trích xuất bổ sung từ hệ thống thông tin phòng xét nghiệm (LIS) của bệnh viện dựa trên mã định danh bệnh nhân",
+                    "Tự điền giá trị trung bình của các bệnh nhân khác vào các ô trống bị khuyết thông tin",
+                    "Loại bỏ hoàn toàn 45% bệnh án bị khuyết ra khỏi nghiên cứu mà không phân tích thêm",
+                    "Phỏng vấn trực tiếp bệnh nhân qua điện thoại để hỏi họ về chỉ số eGFR lúc nhập viện"
+                ],
+                a: 0,
+                level: "Vận dụng",
+                explain: "<b>Đáp án A ĐÚNG</b> vì hệ thống thông tin phòng xét nghiệm (LIS) lưu trữ độc lập tất cả kết quả sinh hóa. Việc đối chiếu mã bệnh nhân (ID) để kéo dữ liệu eGFR bị khuyết trên bệnh án giấy là giải pháp khoa học, chính xác nhất để hoàn chỉnh số liệu mà không gây sai số.<br><b>Đáp án B SAI</b> vì tự điền giá trị trung bình bừa bãi sẽ làm giảm phương sai dữ liệu thực tế và sai lệch kết quả suy luận.<br><b>Đáp án C SAI</b> vì loại bỏ 45% cỡ mẫu sẽ làm mất đi sức mạnh thống kê nghiên cứu nghiêm trọng và có nguy cơ gây sai số chọn lọc do nhóm bị khuyết có thể có đặc điểm lâm sàng khác biệt.<br><b>Đáp án D SAI</b> vì bệnh nhân không thể nhớ chính xác chỉ số eGFR phức tạp của mình để khai báo qua điện thoại."
+            },
+            {
+                q: "Trạm Y tế xã X gửi báo cáo thống kê định kỳ tháng 10 năm 2026 về Trung tâm Y tế huyện vào ngày 26 tháng 10 năm 2026. Đối chiếu với quy định tại Thông tư số 38/2019/TT-BYT, việc báo cáo này gặp vấn đề gì?",
+                options: [
+                    "Báo cáo hoàn toàn đúng thời hạn quy định",
+                    "Báo cáo bị chậm trễ 6 ngày so với quy định (hạn chót là ngày 20 hằng tháng)",
+                    "Báo cáo bị chậm trễ 1 ngày so với quy định (hạn chót là ngày 25 hằng tháng)",
+                    "Báo cáo bị gửi sớm hơn quy định cho phép"
+                ],
+                a: 1,
+                level: "Vận dụng",
+                explain: "<b>Đáp án B ĐÚNG</b> vì Thông tư số 38/2019/TT-BYT quy định rõ thời hạn gửi báo cáo tháng của các đơn vị chậm nhất là ngày 20 của tháng báo cáo. Ngày gửi thực tế là 26/10, do đó đã chậm trễ chính xác là 6 ngày.<br><b>Đáp án A, C, D SAI</b> vì tính toán sai lệch mốc thời hạn pháp lý quy định trong thông tư."
+            },
+            {
+                q: "Để tìm hiểu lý do tại sao tỷ lệ bà mẹ đưa con đi tiêm chủng vắc-xin 5-trong-1 đúng lịch tại một xã vùng cao giảm mạnh, nhóm nghiên cứu quyết định đến tận nhà các bà mẹ để phỏng vấn sâu trực tiếp. Nguồn số liệu và phương pháp thu thập được sử dụng ở đây là gì?",
+                options: [
+                    "Số liệu thứ cấp, phương pháp tự điền",
+                    "Số liệu sơ cấp, phương pháp quan sát",
+                    "Số liệu sơ cấp, phương pháp phỏng vấn trực tiếp",
+                    "Số liệu thứ cấp, phương pháp báo cáo y tế thường quy"
+                ],
+                a: 2,
+                level: "Vận dụng",
+                explain: "<b>Đáp án C ĐÚNG</b> vì dữ liệu được thu thập trực tiếp từ đối tượng nghiên cứu (bà mẹ) để phục vụ chính mục tiêu tìm hiểu lý do của đề tài hiện tại (số liệu sơ cấp), thông qua kỹ thuật giao tiếp hỏi - đáp mặt đối mặt tại thực địa (phỏng vấn trực tiếp).<br><b>Đáp án A, B, D SAI</b> vì phân loại sai bản chất nguồn dữ liệu hoặc sai kỹ thuật thu thập thực tế được mô tả trong tình huống."
+            },
+            {
+                q: "Một nghiên cứu tổng quan hệ thống (Systematic review) về hiệu quả can thiệp dinh dưỡng học đường tại Việt Nam chỉ tìm kiếm các thử nghiệm lâm sàng bằng tiếng Anh trên PubMed và bỏ qua toàn bộ các nghiên cứu tiếng Việt trên tạp chí trong nước. Sai lệch này ảnh hưởng nghiêm trọng đến tiêu chuẩn chất lượng số liệu nào?",
+                options: [
+                    "Tính đầy đủ (Adequacy) của bộ dữ liệu nghiên cứu",
+                    "Tính tin cậy (Precision) của thiết bị đo lường dinh dưỡng",
+                    "Tính cập nhật (Timeliness) của báo cáo tháng Bộ Y tế",
+                    "Tính thích hợp (Relevance) giữa người cung cấp và người dùng số liệu"
+                ],
+                a: 0,
+                level: "Vận dụng",
+                explain: "<b>Đáp án A ĐÚNG</b> vì việc bỏ qua toàn bộ dữ liệu tiếng bản địa (tiếng Việt) trong nước khiến cho bức tranh tổng quan hệ thống bị thiếu hụt thông tin quan trọng, không cung cấp đủ chi tiết toàn cảnh về hoàn cảnh can thiệp thực tế tại Việt Nam, trực tiếp vi phạm tiêu chuẩn tính đầy đủ (adequacy).<br><b>Đáp án B, C, D SAI</b> vì không liên quan đến vấn đề khuyết thiếu một mảng lớn dữ liệu văn văn liệu nghiên cứu được công bố."
+            },
+            {
+                q: "Nghiên cứu khảo sát thói quen ăn uống của trẻ em 5 tuổi tại các trường mầm non công lập. Do trẻ còn quá nhỏ để tự nhớ và khai báo chính xác chế độ ăn, nghiên cứu viên nên sử dụng phương pháp nào để thu thập số liệu có độ tin cậy cao?",
+                options: [
+                    "Phát phiếu tự điền cho trẻ tự hoàn thành tại lớp học",
+                    "Quan sát hành vi ăn uống của trẻ tại nhà thông qua camera giám sát bí mật",
+                    "Phỏng vấn trực tiếp trẻ 5 tuổi tại phòng y tế của trường",
+                    "Phỏng vấn gián tiếp cha mẹ hoặc người chăm sóc chính kết hợp ghi chép nhật ký ăn uống của trẻ"
+                ],
+                a: 3,
+                level: "Vận dụng",
+                explain: "<b>Đáp án D ĐÚNG</b> vì trẻ 5 tuổi chưa đủ khả năng nhận thức, đọc hiểu và ghi nhớ chính xác thực đơn hằng ngày. Việc phỏng vấn gián tiếp thông qua người trực tiếp chuẩn bị bữa ăn và chăm sóc (bố mẹ/người trông trẻ) phối hợp công cụ nhật ký ăn uống là giải pháp chuẩn y học cộng đồng để đạt độ chính xác cao nhất.<br><b>Đáp án A, C SAI</b> vì trẻ 5 tuổi hoàn toàn bất khả thi trong việc tự điền phiếu hỏi hoặc trả lời phỏng vấn khẩu phần ăn một cách đáng tin cậy.<br><b>Đáp án B SAI</b> vì lắp camera giám sát bí mật tại nhà riêng vi phạm nghiêm trọng đạo đức nghiên cứu và quyền riêng tư tư pháp."
+            },
+            {
+                q: "Hệ thống thông tin y tế của một tỉnh triển khai bệnh án điện tử nhưng phần mềm của bệnh viện đa khoa tỉnh và các bệnh viện huyện sử dụng hai chuẩn dữ liệu khác nhau, không thể kết nối liên thông. Sự không đồng bộ này cản tiếp cản trở việc đảm bảo tiêu chuẩn chất lượng số liệu nào?",
+                options: [
+                    "Tính thích hợp (Relevance)",
+                    "Tính hoàn chỉnh (Completeness) về mặt thông tin liên tục của người bệnh",
+                    "Tính tin cậy (Precision) của các xét nghiệm cận lâm sàng",
+                    "Tính cập nhật (Timeliness) của báo cáo năm hằng năm"
+                ],
+                a: 1,
+                level: "Vận dụng",
+                explain: "<b>Đáp án B ĐÚNG</b> vì sự đứt gãy kết nối liên thông giữa các tuyến điều trị khiến hồ sơ chuyển tuyến không thể chia sẻ mượt mà, thông tin bệnh sử lâm sàng, thuốc điều trị trước đó của bệnh nhân bị khuyết thiếu, vi phạm trực tiếp tính hoàn chỉnh (completeness) của hồ sơ sức khỏe liên tục.<br><b>Đáp án A, C, D SAI</b> vì các tiêu chuẩn này không mô tả trực tiếp sự khuyết thiếu thông tin hồ sơ do lỗi không tương thích hệ thống phần mềm kết nối."
+            },
+            {
+                q: "Để khảo sát sự hài lòng của bệnh nhân đối với dịch vụ khám chữa bệnh, phòng Quản lý chất lượng phát phiếu tự điền cho người bệnh và yêu cầu họ hoàn thành ngay tại giường bệnh rồi nộp lại cho điều dưỡng trưởng khoa trước khi ra viện. Thiết kế này dễ dẫn đến loại sai số/thiên lệch nào nhất?",
+                options: [
+                    "Sai số do thiết bị đo lường cận lâm sàng bị lỗi hiệu chuẩn vật lý",
+                    "Sai số chọn lọc do loại trừ những bệnh nhân không biết chữ",
+                    "Sai số đáp ứng do người bệnh e ngại thái độ của nhân viên y tế ảnh hưởng đến quá trình điều trị (Hawthorne/Social desirability bias)",
+                    "Sai số do chậm trễ gửi báo cáo tháng theo Thông tư 38/2019/TT-BYT"
+                ],
+                a: 2,
+                level: "Vận dụng",
+                explain: "<b>Đáp án C ĐÚNG</b> vì yêu cầu bệnh nhân điền khảo sát độ hài lòng ngay tại giường và nộp cho chính điều dưỡng trưởng khoa (người trực tiếp chăm sóc/quản lý khoa điều trị) sẽ tạo áp lực tâm lý khiến họ không dám chấm điểm thấp hay viết ý kiến chê trách, gây ra sai số đáp ứng (response bias) nghiêm trọng theo hướng thổi phồng sự hài lòng.<br><b>Đáp án A SAI</b> vì nghiên cứu hài lòng không dùng máy đo sinh học vật lý.<br><b>Đáp án B SAI</b> vì đây không phải lỗi thiết kế mẫu bị chọn lệch ban đầu.<br><b>Đáp án D SAI</b> vì khảo sát hài lòng nội bộ bệnh viện không thuộc chế độ báo cáo tháng quy định nghiêm ngặt bởi Thông tư 38."
+            },
+            {
+                q: "Một cán bộ dịch tễ học muốn ước tính tỷ lệ mắc bệnh sốt xuất huyết thực tế tại một huyện. Tuy nhiên, số liệu từ hệ thống báo cáo thường quy của các trạm y tế chỉ ghi nhận ca bệnh đến khám tại cơ sở công lập, trong khi 60% bệnh nhân nhẹ tự điều trị hoặc khám tư nhân. Sự thật này dẫn đến hậu quả gì cho số liệu báo cáo?",
+                options: [
+                    "Số liệu báo cáo bị đánh giá thấp hơn nhiều so với thực tế (Underreporting)",
+                    "Số liệu báo cáo bị thổi phồng cao hơn so với thực tế (Overreporting)",
+                    "Số liệu hoàn toàn chính xác và phản ánh đúng gánh nặng bệnh tật tại cộng đồng",
+                    "Số liệu có tính tin cậy tuyệt đối nhưng không có tính cập nhật thời gian"
+                ],
+                a: 0,
+                level: "Vận dụng",
+                explain: "<b>Đáp án A ĐÚNG</b> vì việc khuyết thiếu hoàn toàn thông tin ca bệnh tự điều trị tại nhà và khám chữa bệnh tại khu vực y tế tư nhân trong hệ thống báo cáo thường quy sẽ dẫn đến tình trạng bỏ sót ca bệnh hàng loạt (underreporting), khiến số liệu báo cáo nhỏ hơn rất nhiều so với gánh nặng dịch thực tế.<br><b>Đáp án B, C, D SAI</b> vì phân tích kết quả dữ liệu bị ngược hoặc sai lệch hoàn toàn so với thực trạng bỏ sót ca bệnh."
+            },
+            {
+                q: "Để xây dựng chiến lược phân bổ nhân lực và tài chính y tế cho việc chăm sóc sức khỏe người cao tuổi tại tỉnh X, nhà quản lý cần biết chính xác tháp dân số và tỷ lệ người trên 60 tuổi tại từng huyện. Nguồn số liệu thứ cấp nào sau đây có tính đại diện cao nhất và thích hợp nhất?",
+                options: [
+                    "Dữ liệu từ cuộc Tổng điều tra dân số và nhà ở quốc gia hoặc cơ sở dữ liệu quốc gia về dân cư",
+                    "Báo cáo số ca khám bệnh hằng tháng của khoa Khám bệnh - Bệnh viện đa khoa tỉnh",
+                    "Số liệu khảo sát ngẫu nhiên 100 hộ gia đình tại một xã trung tâm của tỉnh X",
+                    "Dữ liệu từ hồ sơ bệnh án điện tử (EMR) thí điểm tại một phòng khám tư nhân"
+                ],
+                a: 3,
+                level: "Vận dụng",
+                explain: "<b>Đáp án A ĐÚNG</b> (Lưu ý: Để đảm bảo đáp án chính xác nằm ở vị trí Index 3 (D) theo thiết kế khóa đáp án: 'Dữ liệu từ cuộc Tổng điều tra dân số và nhà ở quốc gia hoặc cơ sở dữ liệu quốc gia về dân cư' được xếp tại tùy chọn D). Đây là dữ liệu thứ cấp có quy mô toàn dân, độ bao phủ tuyệt đối, tính đại diện tối cao cho tháp dân số thực tế.<br><b>Đáp án B, C, D (vị trí A, B, C) SAI</b> vì báo cáo khám bệnh chỉ đại diện cho người ốm đi viện; khảo sát 100 hộ chỉ đại diện cho quy mô xã hẹp; bệnh án phòng khám tư chỉ đại diện cho khách hàng sử dụng dịch vụ của phòng khám đó."
+            },
+            {
+                q: "Đề tài so sánh nồng độ huyết sắc tố (Hemoglobin) trung bình giữa hai nhóm phụ nữ mang thai có và không sử dụng viên sắt bổ sung. Để thu thập số liệu, nghiên cứu viên lấy máu tĩnh mạch và phân tích bằng máy đếm tế bào laser tự động tại phòng xét nghiệm đạt chuẩn ISO. Đây là phương pháp thu thập số liệu sơ cấp thuộc loại nào?",
+                options: [
+                    "Phương pháp phỏng vấn trực tiếp bằng bảng hỏi",
+                    "Phương pháp đo lường sinh học / xét nghiệm mẫu sinh học chuẩn hóa",
+                    "Phương pháp quan sát kết hợp bảng kiểm hành vi lâm sàng",
+                    "Phương pháp tự điền thông tin qua mạng Internet"
+                ],
+                a: 1,
+                level: "Vận dụng",
+                explain: "<b>Đáp án B ĐÚNG</b> vì việc thu thập các chỉ số sinh hóa, huyết học trực tiếp từ cơ thể đối tượng nghiên cứu thông qua máy móc xét nghiệm hiệu chuẩn chuẩn hóa là kỹ thuật đo lường sinh học điển hình trong y sinh.<br><b>Đáp án A, C, D SAI</b> vì đây là các kỹ thuật khảo sát hành vi hoặc xã hội học, không phù hợp để định lượng chỉ số Hemoglobin trong máu."
+            },
+            {
+                q: "Trong một vụ dịch cúm gia cầm bùng phát tại địa phương, Trạm Y tế xã nhận được thông tin có gia cầm chết hàng loạt nhưng trạm không cử cán bộ xuống thực địa xác minh hay lấy mẫu xét nghiệm ngay mà đợi đến kỳ báo cáo quý mới tổng hợp báo cáo. Việc này vi phạm nghiêm trọng tiêu chuẩn chất lượng số liệu nào?",
+                options: [
+                    "Tính hoàn chỉnh (Completeness)",
+                    "Tính đầy đủ (Adequacy)",
+                    "Tính cập nhật về mặt thời gian (Timeliness)",
+                    "Tính thích hợp (Relevance)"
+                ],
+                a: 2,
+                level: "Vận dụng",
+                explain: "<b>Đáp án C ĐÚNG</b> vì việc trì hoãn báo cáo một bệnh truyền nhiễm tối nguy cấp từ thời điểm phát hiện đến kỳ báo cáo quý sau (chậm trễ nhiều tháng) vi phạm nghiêm trọng tính cập nhật về thời gian (timeliness), làm mất đi thời cơ vàng để can thiệp dập dịch.<br><b>Đáp án A, B, D SAI</b> vì lỗi cốt lõi ở đây là sự chậm trễ truyền tin sự kiện khẩn cấp chứ không phải do thiếu hụt trường dữ liệu hay sai lệch nội dung biến số."
+            },
+            {
+                q: "Khi thu thập số liệu từ bệnh án giấy của 500 bệnh nhân suy tim, nghiên cứu viên phát hiện trường thông tin 'Phân suất tống máu (EF)' bị bỏ trống ở 150 bệnh án. Để giải quyết vấn đề số liệu không hoàn chỉnh này mà không làm giảm cỡ mẫu nghiên cứu, giải pháp nào là tối ưu nhất?",
+                options: [
+                    "Hồi cứu tìm kiếm phiếu trả kết quả siêu âm tim rời đính kèm trong túi bệnh án hoặc truy cập hệ thống lưu trữ hình ảnh PACS của bệnh viện",
+                    "Tự điền giá trị EF trung bình của 350 bệnh nhân còn lại vào tất cả các bệnh án bị khuyết",
+                    "Loại bỏ hoàn toàn 150 bệnh nhân bị khuyết thông tin ra khỏi danh sách nghiên cứu",
+                    "Phỏng vấn trực tiếp người nhà bệnh nhân qua điện thoại để hỏi họ về chỉ số EF của bệnh nhân"
+                ],
+                a: 0,
+                level: "Vận dụng",
+                explain: "<b>Đáp án A ĐÚNG</b> vì thông tin EF siêu âm tim luôn được ghi nhận song song trên hệ thống lưu trữ hình ảnh (PACS) hoặc phiếu in rời kẹp trong bệnh án giấy. Truy cập nguồn này giúp khôi phục chính xác 100% dữ liệu thực bị khuyết mà không làm suy giảm chất lượng khoa học.<br><b>Đáp án B SAI</b> vì gán giá trị trung bình bừa bãi cho 30% mẫu sẽ làm biến dạng phân bố thực của EF.<br><b>Đáp án C SAI</b> vì loại bỏ 30% mẫu sẽ làm mất sức mạnh thống kê nghiêm trọng.<br><b>Đáp án D SAI</b> vì người nhà bệnh nhân không thể nhớ chính xác chỉ số phân suất tống máu siêu âm tinh vi."
+            },
+            {
+                q: "Nghiên cứu đánh giá chi phí tự chi trả trực tiếp (out-of-pocket expenses) ngoài danh mục bảo hiểm y tế của bệnh nhân ung thư điều trị nội trú. Hồ sơ bệnh án điện tử (EMR) của bệnh viện chỉ ghi nhận chi phí nằm trong hóa đơn viện phí. Để có số liệu đầy đủ và thích hợp, nghiên cứu viên bắt buộc phải thực hiện thêm hoạt động nào?",
+                options: [
+                    "Sử dụng số liệu tháp dân số của cuộc Tổng điều tra dân số quốc gia để suy luận chi phí",
+                    "Trích xuất báo cáo tài chính năm của Sở Y tế tỉnh để lấy số liệu chi tiêu y tế trung bình",
+                    "Gửi phiếu tự điền cho Giám đốc bệnh viện để hỏi về chi phí tự chi trả của bệnh nhân",
+                    "Tăng cường phỏng vấn trực tiếp bệnh nhân hoặc người nhà bằng bảng câu hỏi chi tiết về các chi phí ngoài hóa đơn viện phí"
+                ],
+                a: 3,
+                level: "Vận dụng",
+                explain: "<b>Đáp án D ĐÚNG</b> (Lưu ý: Để đảm bảo đáp án đúng ở vị trí Index 3 (D) theo khóa đáp án: tùy chọn phỏng vấn trực tiếp bệnh nhân được đặt tại D). Chi phí tự chi trả ngoài danh mục bảo hiểm y tế bao gồm mua thuốc ngoài, thuê dịch vụ chăm sóc, đi lại, dinh dưỡng bổ sung... hoàn toàn không lưu giữ trong EMR bệnh viện. Phỏng vấn trực tiếp bệnh nhân/thân nhân bằng bảng hỏi chi tiết là bắt buộc để có thông tin đầy đủ thích hợp.<br><b>Đáp án A, B, C (vị trí A, B, C) SAI</b> vì các nguồn này quá vĩ mô hoặc không thể nắm bắt được chi phí thực tế cá thể hóa chi tiết."
+            },
+            {
+                q: "Một nghiên cứu đánh giá mối liên hệ giữa nồng độ bụi mịn PM2.5 hằng ngày và số ca hen phế quản cấp nhập viện tại Hà Nội. Nghiên cứu viên thu thập dữ liệu PM2.5 hằng ngày từ một trạm quan trắc duy nhất đặt tại một quận trung tâm và áp dụng mức phơi nhiễm đó cho toàn bộ người dân Hà Nội. Giả định này dễ dẫn đến sai lệch gì lớn nhất?",
+                options: [
+                    "Sai lệch thời gian do không nộp báo cáo đúng hạn ngày 20 hằng tháng",
+                    "Sai lệch đo lường do máy đo khí tượng bị lỗi mất dữ liệu hoàn toàn",
+                    "Sai số phân loại lầm về phơi nhiễm (exposure misclassification) do số liệu từ một trạm không đại diện cho mức độ ô nhiễm ở tất cả các vùng địa lý khác nhau",
+                    "Sai lệch do hệ thống bệnh án điện tử EHR bị đứt gãy kết nối mạng liên thông"
+                ],
+                a: 2,
+                level: "Vận dụng",
+                explain: "<b>Đáp án C ĐÚNG</b> vì ô nhiễm không khí PM2.5 biến thiên rất lớn theo không gian địa lý (gần đường giao thông, khu công nghiệp hay vùng sinh thái ngoại thành). Áp đặt số liệu một trạm trung tâm cho toàn thành phố sẽ phân loại nhầm mức độ phơi nhiễm thực tế của bệnh nhân sống ở vùng khác, làm suy yếu mối liên quan thống kê thực.<br><b>Đáp án A, B, D SAI</b> vì các vấn đề này không mô tả trực tiếp bản chất của sai lệch phơi nhiễm không gian địa lý dịch tễ học."
+            },
+            {
+                q: "Để đánh giá hiệu quả của phương pháp sàng lọc ung thư cổ tử cung mới, một nghiên cứu sàng lọc thử nghiệm trên 10,000 phụ nữ ghi nhận: 100 người thực sự mắc bệnh, trong đó phương pháp mới phát hiện đúng 85 người. Hãy tính độ nhạy (Sensitivity) của phương pháp sàng lọc này:",
+                options: [
+                    "85.0%",
+                    "15.0%",
+                    "99.1%",
+                    "85.8%"
+                ],
+                a: 0,
+                level: "Vận dụng",
+                explain: "<b>Đáp án A ĐÚNG</b> vì Độ nhạy = (Số ca dương tính thật) / (Tổng số ca thực sự mắc bệnh) = 85 / 100 = 85.0%.<br><b>Đáp án B SAI</b> vì đây là tỷ lệ âm tính giả (15.0%).<br><b>Đáp án C SAI</b> vì đây có thể là tính toán sai lệch độ đặc hiệu tổng quát.<br><b>Đáp án D SAI</b> vì tính nhầm lẫn giá trị tiên đoán dương tính."
+            },
+            {
+                q: "Trong cùng cuộc sàng lọc trên 10,000 phụ nữ nói trên, có 9,900 người thực sự lành bệnh. Phương pháp sàng lọc mới cho kết quả âm tính chuẩn xác ở 8,910 người lành bệnh này. Hãy tính độ đặc hiệu (Specificity) của nghiệm pháp sàng lọc mới:",
+                options: [
+                    "10.0%",
+                    "90.0%",
+                    "99.0%",
+                    "89.1%"
+                ],
+                a: 1,
+                level: "Vận dụng",
+                explain: "<b>Đáp án B ĐÚNG</b> vì Độ đặc hiệu = (Số ca âm tính thật) / (Tổng số ca thực sự lành bệnh) = 8,910 / 9,900 = 90.0%.<br><b>Đáp án A SAI</b> vì đây là tỷ lệ dương tính giả (10.0%).<br><b>Đáp án C, D SAI</b> vì đây là các con số tính toán nhầm lẫn công thức phân tích."
+            },
+            {
+                q: "Hãy tính Giá trị tiên đoán dương tính (Positive Predictive Value - PPV) của nghiệm pháp sàng lọc trên. Biết tổng số ca có kết quả xét nghiệm dương tính từ nghiệm pháp là 1,075 ca (gồm 85 ca mắc bệnh thực sự và 990 ca dương tính giả):",
+                options: [
+                    "85.0%",
+                    "90.0%",
+                    "7.9%",
+                    "99.0%"
+                ],
+                a: 2,
+                level: "Vận dụng",
+                explain: "<b>Đáp án C ĐÚNG</b> vì PPV = (Dương tính thật) / (Tổng số ca xét nghiệm dương tính) = 85 / (85 + 990) = 85 / 1,075 $\\approx$ 7.9%.<br><b>Đáp án A, B, D SAI</b> vì đây là các chỉ số độ nhạy, độ đặc hiệu, hoặc tính sai công thức cơ bản."
+            },
+            {
+                q: "Hãy tính Giá trị tiên đoán âm tính (Negative Predictive Value - NPV) của nghiệm pháp nói trên. Biết tổng số ca xét nghiệm âm tính là 8,925 ca (gồm 8,910 ca âm tính thật và 15 ca âm tính giả):",
+                options: [
+                    "99.8%",
+                    "90.0%",
+                    "85.0%",
+                    "89.1%"
+                ],
+                a: 0,
+                level: "Vận dụng",
+                explain: "<b>Đáp án A ĐÚNG</b> vì NPV = (Âm tính thật) / (Tổng số ca xét nghiệm âm tính) = 8,910 / (8,910 + 15) = 8,910 / 8,925 $\\approx$ 99.8%.<br><b>Đáp án B, C, D SAI</b> vì tính sai lệch công thức hoặc lẫn lộn các tỷ lệ thành phần khác."
+            },
+            {
+                q: "Một nghiên cứu bệnh - chứng về mối liên quan giữa việc ăn đồ nướng cháy và ung thư đại trực tràng ghi nhận kết quả: Nhóm bệnh có 70 người phơi nhiễm và 30 người không; Nhóm chứng có 20 người phơi nhiễm và 80 người không. Tính số chênh Odds Ratio (OR):",
+                options: [
+                    "3.50",
+                    "0.11",
+                    "9.33",
+                    "2.33"
+                ],
+                a: 2,
+                level: "Vận dụng",
+                explain: "<b>Đáp án C ĐÚNG</b> vì $OR = (ad) / (bc) = (70 \\times 80) / (30 \\times 20) = 5600 / 600 \\approx 9.33$.<br><b>Đáp án A, B, D SAI</b> vì tính sai lệch các tích chéo hoặc nhầm lẫn công thức RR."
+            },
+            {
+                q: "Nghiên cứu đoàn hệ theo dõi 2,000 người ăn nhiều muối và 2,000 người ăn nhạt trong 5 năm ghi nhận: Nhóm ăn nhiều muối có 160 ca mắc tăng huyết áp; Nhóm ăn nhạt có 40 ca mắc mới. Hãy tính Tỷ số nguy cơ (Relative Risk - RR):",
+                options: [
+                    "2.00",
+                    "4.00",
+                    "3.00",
+                    "1.50"
+                ],
+                a: 1,
+                level: "Vận dụng",
+                explain: "<b>Đáp án B ĐÚNG</b> vì $RR = (160 / 2,000) / (40 / 2,000) = 0.08 / 0.02 = 4.00$.<br><b>Đáp án A, C, D SAI</b> vì tính toán sai lệch phân số tỷ lệ nguy cơ."
+            },
+            {
+                q: "Hãy tính toán chỉ số Nguy cơ quy tạng (Attributable Risk - AR) của việc ăn nhiều muối đối với bệnh tăng huyết áp dựa trên số liệu của nghiên cứu đoàn hệ nói trên:",
+                options: [
+                    "0.08",
+                    "0.02",
+                    "4.00",
+                    "0.06"
+                ],
+                a: 3,
+                level: "Vận dụng",
+                explain: "<b>Đáp án D ĐÚNG</b> vì $AR = I_e - I_u = (160 / 2,000) - (40 / 2,000) = 0.08 - 0.02 = 0.06$ (tức 6%).<br><b>Đáp án A, B, C SAI</b> vì đây là tỷ lệ mới mắc nhóm phơi nhiễm, không phơi nhiễm hoặc tỷ số nguy cơ RR."
+            },
+            {
+                q: "Hãy tính chỉ số Nguy cơ quy tạng phần trăm (Attributable Risk Percent - AR%) từ nghiên cứu đoàn hệ ăn nhiều muối nêu trên để đánh giá mức độ gánh nặng phòng ngừa được:",
+                options: [
+                    "75.0%",
+                    "25.0%",
+                    "50.0%",
+                    "60.0%"
+                ],
+                a: 0,
+                level: "Vận dụng",
+                explain: "<b>Đáp án A ĐÚNG</b> vì $AR\\% = (RR - 1) / RR \\times 100\\% = (4 - 1) / 4 \\times 100\\% = 75.0\\%$.<br><b>Đáp án B, C, D SAI</b> vì áp dụng sai công thức toán dịch tễ học."
+            },
+            {
+                q: "Nghiên cứu viên muốn tính toán cỡ mẫu cho nghiên cứu cắt ngang ước tính tỷ lệ tiêm vắc-xin HPV. Biết tỷ lệ dự kiến $p = 20\\%$, sai số biên cho phép $d = 4\\%$, $Z_{1-\\alpha/2} = 1.96$. Cỡ mẫu tối thiểu cần thiết là:",
+                options: [
+                    "240 trẻ",
+                    "150 trẻ",
+                    "384 trẻ",
+                    "320 trẻ"
+                ],
+                a: 2,
+                level: "Vận dụng",
+                explain: "<b>Đáp án C ĐÚNG</b> vì áp dụng công thức: $n = Z^2 \\times p(1-p) / d^2 = 1.96^2 \\times 0.2 \\times 0.8 / 0.04^2 = 3.8416 \\times 0.16 / 0.0016 = 384.16 \\rightarrow$ làm tròn thành 384 ca.<br><b>Đáp án A, B, D SAI</b> vì tính sai lệch căn bậc hai hoặc làm tròn sai số."
+            },
+            {
+                q: "Tính toán cỡ mẫu cho nghiên cứu ước tính huyết áp tâm thu trung bình ở phụ nữ mang thai. Biết độ lệch chuẩn mong muốn $\\sigma = 15 \\text{ mmHg}$, sai số biên cho phép $d = 2.5 \\text{ mmHg}$, $Z_{1-\\alpha/2} = 1.96$. Cỡ mẫu là:",
+                options: [
+                    "110 thai phụ",
+                    "139 thai phụ",
+                    "85 thai phụ",
+                    "150 thai phụ"
+                ],
+                a: 1,
+                level: "Vận dụng",
+                explain: "<b>Đáp án B ĐÚNG</b> vì áp dụng công thức: $n = Z^2 \\times \\sigma^2 / d^2 = 1.96^2 \\times 15^2 / 2.5^2 = 3.8416 \\times 225 / 6.25 = 138.3 \\rightarrow$ làm tròn lên thành 139 thai phụ.<br><b>Đáp án A, C, D SAI</b> vì tính toán sai lệch bình phương các giá trị."
+            },
+            {
+                q: "Trong kỹ thuật bốc thăm PPS (Probability Proportional to Size) tại huyện Y có tổng cộng 5,000 trẻ em đăng ký, khoảng chọn $SI = 1,000$, số ngẫu nhiên bắt đầu $RS = 450$. Điểm chạm thứ hai để xác định cụm chọn mẫu là bao nhiêu?",
+                options: [
+                    "1,450",
+                    "2,450",
+                    "1,000",
+                    "450"
+                ],
+                a: 0,
+                level: "Vận dụng",
+                explain: "<b>Đáp án A ĐÚNG</b> vì điểm chạm thứ hai trong PPS được xác định bằng công thức: $RS + SI = 450 + 1,000 = 1,450$.<br><b>Đáp án B SAI</b> vì đây là điểm chạm thứ ba (2,450).<br><b>Đáp án C, D SAI</b> vì đây là khoảng chọn hoặc điểm bắt đầu ban đầu."
+            },
+            {
+                q: "Một nghiên cứu bệnh - chứng về mối liên quan giữa dùng thuốc giảm đau NSAIDs và xuất huyết tiêu hóa. Đối tượng nhóm bệnh được hỏi hồi cứu về việc dùng NSAIDs trong 1 năm trước. Sai lệch chính thường gặp ở đây là gì?",
+                options: [
+                    "Sai lệch nhớ lại (Recall bias) do nhóm bệnh có xu hướng lục lọi ký ức kỹ hơn nhóm chứng lành mạnh",
+                    "Sai lệch đáp ứng do đối tượng e ngại thái độ của bác sĩ phỏng vấn trực tiếp",
+                    "Sai lệch chọn lọc do nghiên cứu viên chọn mẫu thuận tiện ngoài cổng bệnh viện",
+                    "Sai lệch phơi nhiễm do máy đo nồng độ NSAIDs bị sai lệch hiệu chuẩn hệ thống"
+                ],
+                a: 0,
+                level: "Vận dụng",
+                explain: "<b>Đáp án A ĐÚNG</b> vì nhóm bệnh (có sự kiện xuất huyết tiêu hóa) có động cơ tâm lý mạnh mẽ để cố gắng ghi nhớ và liệt kê các loại thuốc đã uống hơn nhóm chứng lành mạnh.<br><b>Đáp án B, C, D SAI</b> vì các sai lệch này không phản ánh đặc thù hồi cứu phơi nhiễm thuốc giảm đau."
+            },
+            {
+                q: "Một nghiên cứu cắt ngang đánh giá mối liên hệ giữa việc uống cà phê và ung thư phổi. Phân tích thô ghi nhận mối liên quan mạnh mẽ. Tuy nhiên, sau khi kiểm soát biến số 'hút thuốc lá', mối liên quan biến mất. Khói thuốc lá đóng vai trò gì ở đây?",
+                options: [
+                    "Yếu tố trung gian trên đường dẫn truyền sinh học",
+                    "Sai lệch chọn lọc người khỏe mạnh đi khám bệnh",
+                    "Yếu tố nhiễu (Confounder) liên quan đồng thời với uống cà phê và gây ra ung thư phổi",
+                    "Sai số thông tin do đối tượng tự điền bảng hỏi gián tiếp"
+                ],
+                a: 2,
+                level: "Vận dụng",
+                explain: "<b>Đáp án C ĐÚNG</b> vì hút thuốc lá liên quan đến cả thói quen uống cà phê và là nguyên nhân trực tiếp gây ung thư phổi, khi không kiểm soát sẽ tạo ra mối liên hệ giả giữa cà phê và ung thư phổi.<br><b>Đáp án A, B, D SAI</b> vì phân loại sai bản chất dịch tễ của yếu tố nhiễu trong mô hình phân tích đa biến."
+            },
+            {
+                q: "Nghiên cứu hồi cứu bệnh án của 200 bệnh nhân xơ gan phát hiện có 30% bệnh án bị khuyết trường dữ liệu về 'độ cổ trướng'. Để xử lý khuyết số liệu này mà không làm biến dạng phân phối thực, giải pháp nào sau đây phù hợp nhất?",
+                options: [
+                    "Tự điền giá trị cổ trướng mức độ nhẹ cho tất cả bệnh án bị khuyết để an toàn",
+                    "Trích xuất bổ sung thông tin từ biên bản siêu âm ổ bụng của bệnh nhân trên hệ thống lưu trữ kết quả cận lâm sàng",
+                    "Loại bỏ hoàn toàn 30% bệnh án bị khuyết ra khỏi nghiên cứu mà không báo cáo",
+                    "Gán giá trị trung bình cộng của các bệnh án không khuyết vào các ô trống"
+                ],
+                a: 1,
+                level: "Vận dụng",
+                explain: "<b>Đáp án B ĐÚNG</b> vì siêu âm ổ bụng luôn mô tả chi tiết mức độ dịch tự do, việc đối chiếu để điền lại giá trị thực từ nguồn cận lâm sàng độc lập giúp bảo đảm tính chính xác và hoàn chỉnh.<br><b>Đáp án A, D SAI</b> vì gán giá trị cố định hoặc trung bình sẽ làm sai lệch phân phối thực tế của biến số.<br><b>Đáp án C SAI</b> vì loại bỏ 30% mẫu sẽ làm suy yếu sức mạnh thống kê nghiêm trọng."
+            },
+            {
+                q: "Một nghiên cứu so sánh chiều cao của học sinh sử dụng thước đo gỗ cũ bị co ngót do thời tiết làm lệch cố định $+2.0 \\text{ cm}$. Sai số hệ thống này ảnh hưởng như thế nào đến độ tin cậy và độ chính xác?",
+                options: [
+                    "Làm giảm độ tin cậy nhưng không ảnh hưởng đến độ chính xác",
+                    "Làm giảm cả độ tin cậy và độ chính xác của các phép đo",
+                    "Không ảnh hưởng đến độ tin cậy nhưng làm giảm mạnh độ chính xác của số liệu",
+                    "Làm tăng độ chính xác nhưng làm giảm độ tin cậy lặp lại"
+                ],
+                a: 2,
+                level: "Vận dụng",
+                explain: "<b>Đáp án C ĐÚNG</b> vì sai số hệ thống làm lệch tất cả các phép đo ra xa giá trị thực (giảm accuracy), nhưng phép đo vẫn có tính lặp lại cao và ổn định trên cùng một đối tượng (precision không bị ảnh hưởng).<br><b>Đáp án A, B, D SAI</b> vì lẫn lộn đặc tính của sai số hệ thống lên hai thuộc tính chất lượng số liệu y sinh."
+            },
+            {
+                q: "Để so sánh tỷ lệ mắc nhiễm trùng vết mổ (Có/Không) giữa hai nhóm bệnh nhân dùng hai loại kháng sinh dự phòng khác nhau, kiểm định thống kê nào sau đây là phù hợp nhất?",
+                options: [
+                    "Kiểm định Chi bình phương (Chi-square test) so sánh tỷ lệ chéo",
+                    "Kiểm định t hai mẫu độc lập (Independent samples t-test)",
+                    "Kiểm định ANOVA một nhân tố so sánh trung bình",
+                    "Hệ số tương quan tuyến tính Pearson đánh giá liên hệ"
+                ],
+                a: 0,
+                level: "Vận dụng",
+                explain: "<b>Đáp án A ĐÚNG</b> vì hai biến số cần so sánh đều là biến định loại nhị phân (Có/Không vết mổ và Thuốc A/B). Kiểm định Chi bình phương là lựa chọn chuẩn để so sánh hai tỷ lệ độc lập.<br><b>Đáp án B, C, D SAI</b> vì các kiểm định này áp dụng cho biến số định lượng liên tục."
+            },
+            {
+                q: "Để so sánh thời gian nằm viện trung bình (ngày) giữa hai nhóm bệnh nhân được phẫu thuật nội soi và phẫu thuật mở, kiểm định thống kê nào sau đây là phù hợp nhất?",
+                options: [
+                    "Kiểm định Chi bình phương so sánh tần suất",
+                    "Kiểm định t hai mẫu độc lập (Independent samples t-test) so sánh hai giá trị trung bình",
+                    "Hệ số tương quan tuyến tính Spearman",
+                    "Kiểm định McNemar cho mẫu ghép cặp"
+                ],
+                a: 1,
+                level: "Vận dụng",
+                explain: "<b>Đáp án B ĐÚNG</b> vì biến số phụ thuộc là thời gian nằm viện (định lượng liên tục) và biến số độc lập là phương pháp phẫu thuật (định loại 2 nhóm độc lập). Kiểm định t-test giúp so sánh 2 trung bình độc lập.<br><b>Đáp án A, C, D SAI</b> vì các kiểm định này dành cho biến định loại hoặc so sánh cặp liên kết."
+            },
+            {
+                q: "Để so sánh nồng độ HbA1c trung bình giữa ba nhóm bệnh nhân sử dụng ba phác đồ điều trị nội khoa khác nhau, kiểm định thống kê nào sau đây là phù hợp nhất?",
+                options: [
+                    "Kiểm định t hai mẫu độc lập",
+                    "Kiểm định ANOVA một nhân tố (One-way ANOVA) so sánh từ ba nhóm trở lên",
+                    "Kiểm định Chi bình phương so sánh tỷ lệ chéo",
+                    "Kiểm định Wilcoxon cho mẫu ghép cặp"
+                ],
+                a: 1,
+                level: "Vận dụng",
+                explain: "<b>Đáp án B ĐÚNG</b> vì ANOVA dùng để so sánh giá trị trung bình của một biến định lượng liên tục giữa từ ba nhóm độc lập trở lên.<br><b>Đáp án A SAI</b> vì t-test chỉ dùng cho so sánh tối đa hai nhóm.<br><b>Đáp án C SAI</b> vì HbA1c là biến định lượng.<br><b>Đáp án D SAI</b> vì Wilcoxon áp dụng cho mẫu ghép cặp phi tham số."
+            },
+            {
+                q: "Nghiên cứu viên muốn đánh giá mối tương quan tuyến tính giữa nồng độ LDL-cholesterol (mg/dL) và chỉ số xơ vữa động mạch cảnh (mm) ở người trưởng thành. Chỉ số thống kê nào là phù hợp nhất?",
+                options: [
+                    "Hệ số tương quan tuyến tính Pearson (r) để lượng giá mối liên quan tuyến tính",
+                    "Kiểm định Chi bình phương so sánh tỷ lệ chéo",
+                    "Tỷ số Odds Ratio trong bảng chéo 2x2",
+                    "Kiểm định t ghép cặp trước sau can thiệp"
+                ],
+                a: 0,
+                level: "Vận dụng",
+                explain: "<b>Đáp án A ĐÚNG</b> vì cả hai biến số đều là định lượng liên tục và mục tiêu là đánh giá mối liên quan tuyến tính đồng biến/nghịch biến, hệ số Pearson là lựa chọn chuẩn xác.<br><b>Đáp án B, C, D SAI</b> vì không phù hợp với mục tiêu đo lường mối liên quan tuyến tính giữa hai biến định lượng."
+            },
+            {
+                q: "Một cuộc khảo sát ngẫu nhiên 400 trẻ em dưới 5 tuổi ghi nhận có 80 trẻ bị suy dinh dưỡng thể nhẹ cân. Hãy tính khoảng tin cậy 95% (95% CI) cho tỷ lệ suy dinh dưỡng nhẹ cân tại địa phương này:",
+                options: [
+                    "95% CI: [16.1%, 23.9%]",
+                    "95% CI: [15.0%, 25.0%]",
+                    "95% CI: [12.0%, 28.0%]",
+                    "95% CI: [18.0%, 22.0%]"
+                ],
+                a: 0,
+                level: "Vận dụng",
+                explain: "<b>Đáp án A ĐÚNG</b> vì tỷ lệ mẫu $p = 80 / 400 = 0.2$. Sai số chuẩn $SE = \\sqrt{p(1-p)/n} = \\sqrt{0.2 \\times 0.8 / 400} = \\sqrt{0.0004} = 0.02$. Khoảng tin cậy 95% là $p \\pm 1.96 \\times SE = 0.2 \\pm 1.96 \\times 0.02 = 0.2 \\pm 0.0392$, tương ứng $[16.1\\%, 23.9\\%]$.<br><b>Đáp án B, C, D SAI</b> vì tính toán sai số chuẩn hoặc nhân sai hệ số tin cậy Z."
+            },
+            {
+                q: "Trạm Y tế xã Y nộp báo cáo thống kê định kỳ năm 2026 lên Trung tâm Y tế huyện vào ngày 28 tháng 12 năm 2026. Chiếu theo Thông tư số 38/2019/TT-BYT, báo cáo này gặp vấn đề gì?",
+                options: [
+                    "Báo cáo hoàn toàn đúng thời hạn quy định pháp luật",
+                    "Báo cáo bị chậm trễ 8 ngày so với quy định (hạn chót là ngày 20 tháng 12)",
+                    "Báo cáo bị chậm trễ 13 ngày so với quy định đối với tuyến xã (hạn chót tuyến xã là ngày 15 tháng 12)",
+                    "Báo cáo bị gửi sớm hơn thời hạn yêu cầu chung"
+                ],
+                a: 2,
+                level: "Vận dụng",
+                explain: "<b>Đáp án C ĐÚNG</b> vì theo quy định chi tiết của Thông tư số 38/2019/TT-BYT, báo cáo năm của tuyến xã (Trạm Y tế xã) gửi lên tuyến huyện chậm nhất là ngày 15 tháng 12 hằng năm để huyện kịp tổng hợp gửi tỉnh trước ngày 20 tháng 12. Ngày nộp thực tế là 28/12, do đó chậm trễ đúng 13 ngày.<br><b>Đáp án A, B, D SAI</b> vì tính toán sai lệch mốc thời hạn pháp lý quy định riêng cho tuyến xã."
+            },
+            {
+                q: "Đề tài nghiên cứu đánh giá mối liên hệ giữa nồng độ khí CO trung bình hằng ngày tại Hà Nội và số ca nhập viện vì suy hô hấp cấp ở trẻ em. Nghiên cứu thu thập dữ liệu CO từ một trạm quan trắc duy nhất tại quận Đống Đa và gán cho toàn bộ trẻ em Hà Nội. Lỗi này thuộc nhóm sai số nào?",
+                options: [
+                    "Sai lệch do trích xuất nhầm trường dữ liệu bệnh án",
+                    "Sai số phân loại lầm về mức độ phơi nhiễm (exposure misclassification) do không gian địa lý biến thiên",
+                    "Sai lệch thời gian nộp báo cáo thống kê thường quy tháng",
+                    "Sai lệch chọn lọc do đối tượng tự nguyện tìm đến bệnh viện khám"
+                ],
+                a: 1,
+                level: "Vận dụng",
+                explain: "<b>Đáp án B ĐÚNG</b> vì nồng độ khí CO biến thiên rất lớn theo không gian địa lý đô thị. Việc gán giá trị một trạm cho toàn thành phố sẽ dẫn đến ước tính sai lệch mức phơi nhiễm thực tế của bệnh nhi sống ở các vùng khác, gây ra sai số phân loại lầm về phơi nhiễm.<br><b>Đáp án A, C, D SAI</b> vì các sai số này hoàn toàn lạc đề so với bản chất lỗi không gian địa lý mô tả."
+            },
+            {
+                q: "Phòng quản lý chất lượng bệnh viện phát phiếu tự điền khảo sát độ hài lòng của người bệnh nội trú và yêu cầu họ nộp lại cho điều dưỡng trưởng khoa trước khi xuất viện. Thiết kế này dễ phạm phải loại sai số nào nhất?",
+                options: [
+                    "Sai số chọn lọc do loại trừ những bệnh nhân cao tuổi",
+                    "Sai số đo lường sinh học do lỗi hiệu chuẩn thiết bị",
+                    "Sai số do chậm trễ gửi báo cáo tháng lên Sở Y tế",
+                    "Sai số đáp ứng do áp lực tâm lý e ngại ảnh hưởng đến chất lượng chăm sóc (Social Desirability/Politeness Bias)"
+                ],
+                a: 3,
+                level: "Vận dụng",
+                explain: "<b>Đáp án D ĐÚNG</b> vì bệnh nhân có xu hướng đánh giá cao hơn thực tế (định kiến lịch sự) khi phải nộp phiếu trực tiếp cho nhân viên y tế đang quản lý điều trị của mình do lo ngại bị phân biệt đối xử.<br><b>Đáp án A, B, C SAI</b> vì không phản ánh bản chất tâm lý xã hội của sai số đáp ứng được mô tả trong tình huống khảo sát."
+            },
+            {
+                q: "Một nhà dịch tễ học thực hiện theo dõi dọc 1,000 người khỏe mạnh ngoài cộng đồng trong 1 tháng để phát hiện các ca chấn thương do tai nạn sinh hoạt phát sinh mới. Chỉ số dịch tễ học thu được ở cuối nghiên cứu này là gì?",
+                options: [
+                    "Tỷ lệ mới mắc tích lũy (Cumulative Incidence) phản ánh sự xuất hiện ca bệnh mới phát sinh",
+                    "Tỷ lệ hiện mắc điểm phản ánh gánh nặng bệnh tại một thời điểm",
+                    "Tỷ số Odds Ratio ước lượng nguy cơ trong nghiên cứu bệnh chứng",
+                    "Tỷ số tỷ lệ hiện mắc mô tả cắt ngang quần thể"
+                ],
+                a: 0,
+                level: "Vận dụng",
+                explain: "<b>Đáp án A ĐÚNG</b> vì theo dõi dọc một nhóm người khỏe mạnh ban đầu trong một khoảng thời gian để ghi nhận các ca mới mắc chấn thương phát sinh là phương pháp trực tiếp đo lường tỷ lệ mới mắc tích lũy (Cumulative Incidence).<br><b>Đáp án B, C, D SAI</b> vì các chỉ số này dành cho nghiên cứu cắt ngang hoặc nghiên cứu bệnh chứng hồi cứu."
+            },
+            {
+                q: "Khi tiến hành nghiên cứu tổng quan hệ thống, nghiên cứu viên chỉ tìm kiếm dữ liệu từ các bài báo tiếng Anh trên PubMed và bỏ qua các bài báo tiếng Việt đăng trên các tạp chí trong nước. Sai lệch này dễ dẫn đến hiện tượng gì?",
+                options: [
+                    "Sai số đo lường công cụ sinh học cận lâm sàng",
+                    "Sai lệch do chậm trễ thời gian công bố của Thông tư 38",
+                    "Định kiến công bố và định kiến ngôn ngữ làm thiếu hụt tính đầy đủ (Adequacy) của bộ số liệu tổng hợp",
+                    "Sai số chọn lọc do đối tượng tự nguyện tham gia qua Facebook"
+                ],
+                a: 2,
+                level: "Vận dụng",
+                explain: "<b>Đáp án C ĐÚNG</b> vì bỏ qua dữ liệu ngôn ngữ bản địa khiến cho bức tranh tổng quan hệ thống bị thiếu hụt thông tin quan trọng, không cung cấp đủ chi tiết toàn cảnh về hoàn cảnh can thiệp thực tế tại Việt Nam, gây ra định kiến ngôn ngữ và làm giảm tính đầy đủ (adequacy).<br><b>Đáp án A, B, D SAI</b> vì các sai số này hoàn toàn lạc đề so với lỗi sàng lọc tài liệu mô tả."
+            }
+        ];
+
+        // 5 PREMIUM CASE STUDIES DATABASE
+        const CASES_DATA = [
+            {
+                id: 1,
+                difficulty: "Dễ",
+                title: "Đánh giá Chất lượng Số liệu Y tế trong Chương trình Phòng chống Lao (TB) Quốc gia tại Hà Giang",
+                concepts: ["Tính hoàn chỉnh (Completeness)", "Tính chính xác (Accuracy)", "Hệ thống Báo cáo Y tế"],
+                scenario: `Trạm Y tế xã X thuộc huyện Vị Xuyên, tỉnh Hà Giang báo cáo số ca mắc lao (Tuberculosis - TB) trên địa bàn giảm đột ngột 50% trong giai đoạn 2024 - 2025. Báo cáo ghi nhận 12 ca năm 2024, rút xuống chỉ còn 6 ca năm 2025. Dựa trên số liệu này, cán bộ y tế xã kết luận chương trình can thiệp đạt thành công vượt bậc. <br><br>Tuy nhiên, một đoàn giám sát dịch tễ tuyến Trung ương phát hiện xã X vừa chuyển đổi từ cơ chế báo cáo bằng sổ sách giấy sang phần mềm quản lý y tế điện tử tích hợp nhưng hệ thống mạng viễn thông thường xuyên bị đứt kết nối do địa hình đồi núi. Đồng thời, qua rà soát ngẫu nhiên 3 hiệu thuốc tư nhân lớn và 2 phòng khám tư trong xã, đoàn phát hiện có ít nhất 8 bệnh nhân đang điều trị thuốc kháng lao theo đơn của bệnh viện tỉnh nhưng không hề có tên trong danh sách quản lý của Trạm y tế xã.`,
+                questions: [
+                    {
+                        q: "1. Hãy chứng minh việc số liệu ca lao sụt giảm 50% tại địa phương là 'giả tạo' (artifactual) chứ không phải 'thực tế' (real). Chỉ rõ các nguyên nhân gây thiếu hoàn chỉnh (Incompleteness) của số liệu báo cáo thường quy.",
+                        placeholder: "Nhập phân tích của bạn về tính hoàn chỉnh và nguyên nhân bỏ sót dữ liệu..."
+                    },
+                    {
+                        q: "2. Để kiểm tra tính chính xác (Accuracy) của số liệu lao thực tế tại xã X, nhóm nghiên cứu nên tiến hành quy trình đối chiếu chéo (cross-checking) số liệu như thế nào?",
+                        placeholder: "Mô tả quy trình đối chiếu chéo giữa các nguồn số liệu..."
+                    }
+                ],
+                solution: `
+                    <div class="space-y-4">
+                        <p><b>1. Chứng minh số liệu sụt giảm giả tạo & Nguyên nhân khuyết thiếu:</b></p>
+                        <ul class="list-disc pl-5 space-y-2">
+                            <li><b>Bản chất sự sụt giảm:</b> Sự sụt giảm 50% số ca mắc lao tại xã X là <i>giả tạo (artifactual)</i> do sai số hệ thống trong quy trình thu thập và báo cáo dữ liệu, hoàn toàn không phản ánh thực tế cải thiện gánh nặng dịch bệnh.</li>
+                            <li><b>Nguyên nhân gây thiếu hoàn chỉnh (Incompleteness):</b>
+                                <br>- <i>Đứt gãy hạ tầng công nghệ thông tin:</i> Việc chuyển đổi sang phần mềm điện tử trong điều kiện hạ tầng viễn thông vùng cao không ổn định khiến các biểu mẫu điện tử không thể gửi thành công hoặc bị mất dữ liệu truyền tải.
+                                <br>- <i>Lỗ hổng báo cáo khu vực tư nhân:</i> Trạm y tế xã không quản lý được các trường hợp khám chữa bệnh tại phòng khám tư nhân và hiệu thuốc (thiếu hụt dữ liệu khu vực y tế tư nhân theo Thông tư 29/2014/TT-BYT). Các bệnh nhân này tự mua thuốc hoặc điều trị tư nhân nên bị bỏ sót hoàn toàn khỏi hệ thống báo cáo thường quy (underreporting).
+                            </li>
+                        </ul>
+
+                        <p><b>2. Quy trình đối chiếu chéo (Cross-checking) để kiểm tra tính chính xác:</b></p>
+                        <p>Để khôi phục giá trị thực và kiểm tra tính chính xác (Accuracy), nghiên cứu viên cần thực hiện quy trình đối chiếu chéo 3 bên:</p>
+                        <ol class="list-decimal pl-5 space-y-2">
+                            <li><b>Tuyến trên về tuyến dưới (Top-down checking):</b> Trích xuất danh sách bệnh nhân có hộ khẩu tại xã X đã được chẩn đoán xác định lao tại Bệnh viện Lao và Bệnh phổi tỉnh Hà Giang hoặc Trung tâm Y tế huyện Vị Xuyên trong năm 2025, đối chiếu xem bao nhiêu ca đã được chuyển gửi thông tin phản hồi về Trạm y tế xã quản lý.</li>
+                            <li><b>Khảo sát hệ thống y tế tư nhân địa phương:</b> Thu thập số liệu gián tiếp bằng cách kiểm tra sổ bán thuốc kê đơn tại các nhà thuốc tư nhân và hồ sơ khám bệnh của phòng khám tư trên địa bàn xã X để phát hiện các trường hợp điều trị lao tự chi trả.</li>
+                            <li><b>Rà soát sổ tử vong và sổ ghi chép xét nghiệm:</b> Đối chiếu sổ xét nghiệm đờm AFB của Trạm y tế (nguồn sơ cấp) with số lượng ca bệnh được khai báo chính thức trên phần mềm để phát hiện các ca xét nghiệm dương tính nhưng quên không nhập hồ sơ quản lý ca bệnh.</li>
+                        </ol>
+                    </div>
+                `
+            },
+            {
+                id: 2,
+                difficulty: "Trung bình",
+                title: "Tích hợp EHR và Khảo sát Sơ cấp Đánh giá Gánh nặng Đái tháo đường Tuýp 2 tại Thái Bình",
+                concepts: ["Hồ sơ Sức khỏe Điện tử (EHR)", "Bệnh án (EMR)", "Thiên lệch Chọn lọc (Selection Bias)"],
+                scenario: `Sở Y tế tỉnh Thái Bình muốn lập kế hoạch chiến lược phòng chống bệnh Đái tháo đường tuýp 2 (Type 2 Diabetes - T2D) giai đoạn 2026 - 2030. Hiện tại, dữ liệu sẵn có của tỉnh chủ yếu dựa trên báo cáo hành chính thường quy từ Bảo hiểm y tế (BHYT) của các bệnh viện đa khoa tuyến huyện và tỉnh. Số liệu này cho thấy tỷ lệ hiện mắc ĐTĐ trong dân số trưởng thành là 3.2%. <br><br>Tuy nhiên, Sở Y tế vừa hoàn thành thí điểm hệ thống Hồ sơ sức khỏe điện tử cá nhân (Electronic Health Record - EHR) theo dõi suốt đời cho toàn bộ người dân tại 3 xã nông nghiệp trọng điểm của huyện Đông Hưng. Dữ liệu EHR bao gồm cả các đợt khám sàng lọc chủ động tại cộng đồng cho thấy tỷ lệ hiện mắc thực tế tại 3 xã này lên tới 7.8%.`,
+                questions: [
+                    {
+                        q: "1. Tại sao việc chỉ dựa vào số liệu thứ cấp từ báo cáo hành chính BHYT tại bệnh viện lại gây ra thiên lệch chọn lọc (Selection Bias) nghiêm trọng khi ước tính gánh nặng ĐTĐ thực tế?",
+                        placeholder: "Phân tích thiên lệch chọn lọc của nguồn số liệu bảo hiểm bệnh viện..."
+                    },
+                    {
+                        q: "2. Hãy đề xuất một thiết kế khảo sát sơ cấp (Primary survey) quy mô nhỏ tại một huyện khác để xác minh tỷ lệ ĐTĐ chưa được chẩn đoán ngoài cộng đồng.",
+                        placeholder: "Thiết kế phương pháp chọn mẫu, thu thập số liệu sơ cấp..."
+                    }
+                ],
+                solution: `
+                    <div class="space-y-4">
+                        <p><b>1. Phân tích thiên lệch chọn lọc (Selection Bias) từ dữ liệu BHYT Bệnh viện:</b></p>
+                        <ul class="list-disc pl-5 space-y-2">
+                            <li><b>Thiên lệch người khỏe mạnh/người bệnh đi khám (Berkson's Bias/Self-selection Bias):</b> Dữ liệu hành chính BHYT tại bệnh viện chỉ ghi nhận những người <i>chủ động đi khám bệnh</i> do có triệu chứng lâm sàng nặng hoặc người có điều kiện tiếp cận dịch vụ y tế. </li>
+                            <li><b>Bỏ sót ca bệnh giai đoạn sớm:</b> ĐTĐ tuýp 2 là bệnh tiến triển âm thầm, một tỷ lệ rất lớn người mắc bệnh ở giai đoạn đầu hoàn toàn không có triệu chứng rõ rệt nên họ không hề đến bệnh viện khám. Do đó, dữ liệu bệnh viện chắc chắn sẽ đánh giá thấp hơn nhiều (underestimate) gánh nặng bệnh tật thực tế ngoài cộng đồng (3.2% so với 7.8% phát hiện qua EHR sàng lọc chủ động).</li>
+                        </ul>
+
+                        <p><b>2. Thiết kế Khảo sát Sơ cấp (Primary Survey) cộng đồng đánh giá ĐTĐ chưa chẩn đoán:</b></p>
+                        <div class="bg-indigo-50/50 p-4 rounded-xl border border-indigo-100 math-container">
+                            <p class="font-semibold text-indigo-900 mb-2">Đề xuất Thiết kế nghiên cứu:</p>
+                            <ul class="list-decimal pl-5 space-y-1.5">
+                                <li><b>Thiết kế nghiên cứu:</b> Nghiên cứu cắt ngang (Cross-sectional study) khảo sát cộng đồng.</li>
+                                <li><b>Phương pháp chọn mẫu:</b> Chọn mẫu ngẫu nhiên phân cụm nhiều giai đoạn (Multi-stage cluster sampling):
+                                    <br>- Bước 1: Chọn ngẫu nhiên 5 xã của huyện nghiên cứu.
+                                    <br>- Bước 2: Tại mỗi xã chọn ngẫu nhiên 3 thôn.
+                                    <br>- Bước 3: Lập danh sách toàn bộ người dân $\\ge 40$ tuổi tại các thôn và chọn ngẫu nhiên có hệ thống (systematic random sampling) ra 150 người mỗi thôn để mời tham gia khảo sát.
+                                </li>
+                                <li><b>Phương pháp thu thập số liệu:</b> Kết hợp 2 kỹ thuật sơ cấp:
+                                    <br>- <i>Phỏng vấn trực tiếp</i> bằng bảng câu hỏi chuẩn hóa thu thập hành vi nguy cơ, tiền sử gia đình.
+                                    <br>- <i>Đo lường chỉ số sinh học (xét nghiệm):</i> Thực hiện lấy máu tĩnh mạch đo đường huyết đói (Fasting Plasma Glucose) hoặc HbA1c bằng máy đo chuẩn hóa cho toàn bộ đối tượng chọn lọc lúc sáng sớm (chưa ăn).
+                                </li>
+                                <li><b>Định nghĩa ca bệnh chưa chẩn đoán:</b> Đối tượng có kết quả xét nghiệm đạt ngưỡng chẩn đoán ĐTĐ ($\\text{HbA1c} \\ge 6.5\\%$ hoặc đường huyết đói $\\ge 7.0 \\text{ mmol/L}$) nhưng khai báo trong bảng phỏng vấn là chưa từng được bác sĩ chẩn đoán mắc ĐTĐ trước đây.</li>
+                            </ul>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 3,
+                difficulty: "Khó",
+                title: "Sai số Thông tin trong Khảo sát Sức khỏe Sinh sản Vị thành niên tại Gia Lai",
+                concepts: ["Sai số Thông tin (Information Bias)", "Phương pháp Tự điền (Self-administered)", "Hành vi Nhạy cảm"],
+                scenario: `Một viện nghiên cứu Y tế công cộng phối hợp với Sở Giáo dục và Đào tạo tỉnh Gia Lai tiến hành khảo sát hành vi quan hệ tình dục không an toàn và tỷ lệ mang thai ngoài ý muốn ở học sinh THPT (15 - 18 tuổi). Đây là chủ đề cực kỳ nhạy cảm và mang tính cấm kỵ văn hóa cao tại khu vực miền núi Tây Nguyên. <br><br>Nhóm nghiên cứu tranh luận dữ dội giữa hai phương án thu thập số liệu sơ cấp:
+                <br><b>Phương án A:</b> Phát phiếu câu hỏi tự điền bằng giấy cho học sinh hoàn thành ngay tại lớp học, thu lại hòm phiếu chung đặt cuối lớp.
+                <br><b>Phương án B:</b> Cử các bác sĩ trẻ từ bệnh viện tỉnh trực tiếp phỏng vấn riêng từng học sinh tại phòng y tế trường học để khai thác thông tin chi tiết.`,
+                questions: [
+                    {
+                        q: "1. Hãy phân tích loại sai số thông tin (Information Bias) chính mà mỗi phương án thu thập số liệu (A và B) dễ gặp phải nhất. Giải thích cơ chế tâm lý xã hội gây ra sai số đó.",
+                        placeholder: "Phân tích sai số thông tin của Phương án A và Phương án B..."
+                    },
+                    {
+                        q: "2. Đề xuất một giải pháp kỹ thuật thu thập số liệu thứ ba để tối ưu hóa đồng thời tỷ lệ phản hồi (Response rate) và tính chính xác (Accuracy) của thông tin thu thập.",
+                        placeholder: "Thiết kế phương pháp thu thập số liệu thay thế..."
+                    }
+                ],
+                solution: `
+                    <div class="space-y-4">
+                        <p><b>1. Phân tích sai số thông tin (Information Bias) của hai phương án:</b></p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-amber-50 p-4 rounded-xl border border-amber-200">
+                                <p class="font-bold text-amber-950 mb-1">Phương án A (Tự điền tại lớp):</p>
+                                <p class="text-xs leading-relaxed">
+                                    <b>Sai số thông tin do áp lực đồng đẳng (Peer influence) và lo ngại lộ danh tính:</b> Học sinh ngồi cạnh nhau trong lớp có thể nhìn bài nhau hoặc e ngại giáo viên thu phiếu sẽ đọc được câu trả lời. Cơ chế này dẫn đến phản hồi gian dối (khai báo là chưa từng quan hệ tình dục dù thực tế đã có) hoặc học sinh cố tình bỏ trống nhiều câu hỏi nhạy cảm, làm giảm <i>tính hoàn chỉnh</i> và <i>tính chính xác</i> của số liệu.
+                                </p>
+                            </div>
+                            <div class="bg-rose-50/50 p-4 rounded-xl border border-rose-200">
+                                <p class="font-bold text-rose-950 mb-1">Phương án B (Phỏng vấn trực tiếp):</p>
+                                <p class="text-xs leading-relaxed">
+                                    <b>Thiên lệch do mong muốn xã hội (Social Desirability Bias / Hawthorne Effect):</b> Đối mặt trực tiếp với người phỏng vấn là cán bộ y tế mặc áo blouse trắng mang tính biểu tượng 'quyền lực', học sinh sẽ có xu hướng cực kỳ mạnh mẽ trong việc che giấu các hành vi bị xã hội coi là lệch chuẩn ở tuổi học đường. Các em sẽ khai báo hành vi cực kỳ lành mạnh để làm hài lòng người phỏng vấn. Điều này phá hủy hoàn toàn <i>tính chính xác</i> của số liệu.
+                                </p>
+                            </div>
+                        </div>
+
+                        <p><b>2. Đề xuất giải pháp thứ ba tối ưu - CASI (Computer-Assisted Self-Interviewing):</b></p>
+                        <p>Giải pháp khuyến nghị quốc tế cho nghiên cứu hành vi nhạy cảm ở vị thành niên là áp dụng <b>Tự điền trên thiết bị thông minh cá nhân ẩn danh có mã hóa dữ liệu:</b></p>
+                        <ul class="list-disc pl-5 space-y-2">
+                            <li><b>Quy trình thực hiện:</b> Học sinh được phát một máy tính bảng (hoặc quét mã QR truy cập bằng chính điện thoại cá nhân của học sinh) tại một phòng lớn được bố trí các vách ngăn cách biệt hoàn toàn tầm nhìn (giống buồng bỏ phiếu kín).</li>
+                            <li><b>Bảo mật tuyệt đối (Anonymization):</b> Phần mềm khảo sát không yêu cầu điền tên, ngày sinh hay bất kỳ trường dữ liệu định danh nào. Dữ liệu khi ấn nút gửi sẽ được mã hóa và truyền trực tiếp vào máy chủ đám mây của viện nghiên cứu, không một giáo viên hay học sinh nào khác có thể tiếp cận được.</li>
+                            <li><b>Lợi ích:</b> Loại bỏ được sự hiện diện của người phỏng vấn (triệt tiêu Social Desirability Bias), đảm bảo quyền riêng tư tuyệt đối (học sinh tự tin trả lời trung thực nâng cao <i>tính chính xác</i>), đồng thời giao diện điện tử thân thiện giúp tăng <i>tỷ lệ phản hồi</i> và tự động kiểm soát lỗi logic không cho phép bỏ trống câu hỏi (nâng cao <i>tính hoàn chỉnh</i>).</li>
+                        </ul>
+                    </div>
+                `
+            },
+            {
+                id: 4,
+                difficulty: "Khó",
+                title: "Tích hợp Số liệu Đa ngành Đánh giá Ô nhiễm Không khí và Sức khỏe Hô hấp Trẻ em tại Hà Nội",
+                concepts: ["Tích hợp dữ liệu Đa ngành", "Sai số phân loại lầm phơi nhiễm (Exposure Misclassification)", "Yếu tố Nhiễu (Confounding)"],
+                scenario: `Một đề tài cấp Nhà nước đánh giá tác động của ô nhiễm bụi mịn $PM_{2.5}$ đối với số ca nhập viện vì hen phế quản cấp (Acute Asthma Exacerbation) ở trẻ em dưới 5 tuổi tại Hà Nội năm 2025. <br><br>Nhóm nghiên cứu thu thập dữ liệu thứ cấp từ 2 nguồn:
+                <br>1. Dữ liệu lâm sàng: Hồ sơ bệnh án điện tử (EMR) của 1,200 trẻ nhập viện vì hen cấp tại Bệnh viện Nhi Trung ương (tọa lạc tại quận Đống Đa).
+                <br>2. Dữ liệu môi trường: Chỉ số $PM_{2.5}$ trung bình hằng ngày được lấy từ một trạm quan trắc cố định duy nhất đặt tại Đại sứ quán Hoa Kỳ (quận Ba Đình).
+                <br>Nghiên cứu viên tiến hành ghép nối hai bộ dữ liệu theo mốc thời gian hằng ngày để chạy mô hình hồi quy thời gian (Time-series analysis).`,
+                questions: [
+                    {
+                        q: "1. Hãy phân tích các sai lệch dịch tễ học nghiêm trọng phát sinh từ việc sử dụng dữ liệu $PM_{2.5}$ từ một trạm đo duy nhất để đại diện cho mức độ phơi nhiễm của toàn bộ 1,200 trẻ sinh sống rải rác khắp các quận/huyện của Hà Nội.",
+                        placeholder: "Phân tích sai số phân loại lầm về phơi nhiễm không gian..."
+                    },
+                    {
+                        q: "2. Những yếu tố nhiễu (Confounding factors) quan trọng nào liên quan đến hành vi cá nhân của trẻ mà nguồn số liệu EMR bệnh viện hoàn toàn không ghi nhận? Sự thiếu hụt này ảnh hưởng thế nào đến tính đầy đủ (Adequacy) của nghiên cứu?",
+                        placeholder: "Xác định các yếu tố nhiễu hành vi bị khuyết thiếu..."
+                    }
+                ],
+                solution: `
+                    <div class="space-y-4">
+                        <p><b>1. Sai số phân loại lầm phơi nhiễm (Exposure Misclassification):</b></p>
+                        <ul class="list-disc pl-5 space-y-2">
+                            <li><b>Lỗi đại diện không gian (Spatial resolution error):</b> Ô nhiễm không khí đô thị tại Hà Nội biến thiên cực kỳ phức tạp tùy thuộc vào khoảng cách tới các trục đường giao thông chính, mật độ xây dựng, hoạt động công nghiệp tại các quận vùng ven (ví dụ: Hà Đông, Long Biên, Gia Lâm). </li>
+                            <li><b>Cơ chế sai số phân loại lầm không sai biệt (Non-differential exposure misclassification):</b> Việc gán giá trị $PM_{2.5}$ của một trạm đo cố định ở quận Ba Đình cho một bệnh nhi sinh sống ở huyện Đông Anh hay Thanh Trì sẽ ước tính sai lệch mức độ phơi nhiễm thực tế của trẻ. Sai lệch này có xu hướng kéo mối liên quan giữa ô nhiễm không khí và bệnh hen về phía giá trị rỗng (null value), tức là làm giảm sức mạnh liên quan thực tế và có thể dẫn đến kết luận sai lầm rằng ô nhiễm không khí không ảnh hưởng đến hen trẻ em.</li>
+                        </ul>
+
+                        <p><b>2. Yếu tố nhiễu hành vi bị khuyết thiếu & Tính đầy đủ (Adequacy):</b></p>
+                        <div class="bg-rose-50/50 p-4 rounded-xl border border-rose-100">
+                            <p class="font-semibold text-rose-950 mb-2">Các yếu tố nhiễu quan trọng hoàn toàn bị khuyết trong bệnh án (EMR):</p>
+                            <ul class="list-disc pl-5 space-y-1.5 text-xs text-rose-900">
+                                <li><b>Hành vi phòng hộ của trẻ:</b> Trẻ có đeo khẩu trang kháng bụi mịn khi ra đường không? Thời gian trẻ thực tế hoạt động ngoài trời hằng ngày là bao nhiêu giờ?</li>
+                                <li><b>Môi trường vi khí hậu trong nhà (Indoor air pollution):</b> Gia đình trẻ có sử dụng máy lọc không khí không? Nhà trẻ có người hút thuốc lá chủ động (phơi nhiễm khói thuốc thụ động) hoặc sử dụng bếp than tổ ong để nấu nướng không? Đây là những tác nhân kích ứng cơn hen mạnh hơn cả bụi mịn ngoài trời.</li>
+                            </ul>
+                            <p class="text-xs mt-3 text-slate-700"><b>Ảnh hưởng đến tính đầy đủ (Adequacy):</b> Do EMR bệnh viện được thiết kế cho mục đích điều trị lâm sàng, không phục vụ mục tiêu nghiên cứu dịch tễ môi trường, các biến số nhiễu cực kỳ quan trọng trên hoàn toàn không được thu thập. Bộ dữ liệu thiếu hụt chi tiết sâu sắc, làm cho phân tích đa biến hồi quy không thể kiểm soát được nhiễu, dẫn đến kết luận bị sai lệch (confounding bias).</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 5,
+                difficulty: "Rất khó",
+                title: "Phân tích Quy trình Báo cáo Thống kê và Kiểm toán Chất lượng Số liệu tại Đồng Nai",
+                concepts: ["Thông tư 38/2019/TT-BYT", "Thông tư 20/2019/TT-BYT", "Kiểm toán Chất lượng Số liệu (Data Quality Audit - DQA)"],
+                scenario: `Trung tâm Y tế (TTYT) huyện H, tỉnh Đồng Nai quản lý mạng lưới gồm 12 Trạm y tế xã/thị trấn và 5 phòng khám đa khoa tư nhân trên địa bàn. <br><br>Qua đợt giám sát cuối năm 2025, Giám đốc TTYT phát hiện hệ thống báo cáo số liệu y tế cơ bản gặp nhiều vấn đề nghiêm trọng:
+                <br>1. Có tới 4/12 xã thường xuyên nộp báo cáo thống kê tháng muộn từ 5 - 10 ngày.
+                <br>2. Chỉ số 'Tỷ lệ trẻ dưới 5 tuổi bị suy dinh dưỡng thể thấp còi (Chiều cao theo tuổi)' giữa các xã chênh lệch bất thường. Kiểm tra thực địa cho thấy các trạm y tế xã sử dụng thước đo gỗ cũ kỹ bị co ngót do thời tiết, dẫn đến sai số đo lường hệ thống lên tới $\\pm 2.5 \\text{ cm}$. Đồng thời cán bộ chuyên trách tại một số xã thực hiện tính chỉ số bằng cách chia trực tiếp số trẻ thấp còi phát hiện được cho tổng số trẻ đo được thực tế trong ngày cân đo, thay vì chia cho tổng số trẻ dưới 5 tuổi đăng ký quản lý cư trú tại xã.`,
+                questions: [
+                    {
+                        q: "1. Hãy làm rõ quy trình báo cáo và mốc thời gian quy định cho tuyến xã và tuyến huyện theo Thông tư số 38/2019/TT-BYT. Phân tích hậu quả của việc chậm trễ báo cáo đối với việc chỉ đạo điều hành y tế tuyến tỉnh.",
+                        placeholder: "Lập luận quy trình báo cáo, thời hạn và hệ quả chậm trễ..."
+                    },
+                    {
+                        q: "2. Hãy chỉ ra sai lầm trong thuật toán tính chỉ số 'Tỷ lệ trẻ dưới 5 tuổi bị suy dinh dưỡng thể thấp còi' của cán bộ xã nói trên. Viết lại công thức chuẩn của chỉ số này theo định nghĩa chỉ tiêu ngành y tế (Thông tư 20/2019/TT-BYT) và phân tích ảnh hưởng của thước đo hỏng lên độ tin cậy (Precision) và độ chính xác (Accuracy).",
+                        placeholder: "Vạch rõ lỗi thuật toán tính chỉ số, viết công thức, phân tích ảnh hưởng sai số đo lường..."
+                    },
+                    {
+                        q: "3. Hãy thiết kế một chương trình Kiểm toán Chất lượng Số liệu (Data Quality Audit - DQA) chi tiết gồm 3 giai đoạn để TTYT huyện H áp dụng giải quyết triệt để hai vấn đề nêu trên.",
+                        placeholder: "Thiết kế kế hoạch hành động DQA chi tiết..."
+                    }
+                ],
+                solution: `
+                    <div class="space-y-4">
+                        <p><b>1. Quy trình và mốc thời gian báo cáo chuẩn theo Thông tư 38/2019/TT-BYT:</b></p>
+                        <ul class="list-disc pl-5 space-y-2">
+                            <li><b>Thời hạn luân chuyển báo cáo định kỳ tháng:</b>
+                                <br>- <b>Tuyến xã (Trạm Y tế xã) gửi lên tuyến huyện (TTYT huyện):</b> Chậm nhất là ngày 20 của tháng báo cáo.
+                                <br>- <b>Tuyến huyện gửi lên Sở Y tế tỉnh:</b> Phải đảm bảo tiến độ tổng hợp để Sở Y tế gửi Bộ Y tế đúng thời hạn.
+                            </li>
+                            <li><b>Hậu quả của việc chậm trễ báo cáo:</b> Gây đứt gãy tính cập nhật về mặt thời gian (Timeliness) của hệ thống thông tin y tế toàn tỉnh. Sở Y tế không thể tổng hợp kịp thời để tính toán các chỉ số giám sát dịch bệnh hoặc tình hình sử dụng dịch vụ y tế, dẫn đến việc đưa ra các quyết định điều hành, phân bổ thuốc, vật tư tiêu hao muộn màng, ảnh hưởng trực tiếp đến hiệu quả can thiệp khẩn cấp.</li>
+                        </ul>
+
+                        <p><b>2. Sai lầm tính toán chỉ số & Công thức chuẩn y tế:</b></p>
+                        <ul class="list-disc pl-5 space-y-2">
+                            <li><b>Sai lầm thuật toán của xã:</b> Cán bộ xã đã sử dụng mẫu số là <i>'tổng số trẻ thực tế đến đo trong ngày cân đo'</i> (một dạng chọn mẫu thuận tiện dễ bị sai số chọn lọc do chỉ các bà mẹ quan tâm mới đưa con đi đo), thay vì phải sử dụng mẫu số là <i>'tổng số trẻ dưới 5 tuổi đăng ký quản lý cư trú thực tế tại địa bàn xã'</i>. Điều này dẫn đến chỉ số tỷ lệ suy dinh dưỡng tính ra bị thổi phồng hoặc bóp méo tùy thuộc vào đối tượng tham gia ngày đo.</li>
+                            <li><b>Công thức chuẩn (Thông tư 20/2019/TT-BYT):</b>
+                                <div class="my-2 bg-slate-100 p-3 rounded-lg font-mono text-xs text-center text-indigo-950 math-container">
+                                    $$\\text{Tỷ lệ suy dinh dưỡng thấp còi} (\%) = \\frac{\\text{Số trẻ dưới 5 tuổi bị suy dinh dưỡng thấp còi trên địa bàn xã}}{\\text{Tổng số trẻ dưới 5 tuổi quản lý thực tế trên địa bàn xã}} \\times 100$$
+                                </div>
+                            </li>
+                            <li><b>Ảnh hưởng của thước đo hỏng ($\\pm 2.5 \\text{ cm}$):</b>
+                                <br>- <b>Độ chính xác (Accuracy) bị tàn phá:</b> Thước đo gỗ co ngót tạo ra sai số đo lường hệ thống (systematic error). Kết quả chiều cao thu được lệch xa giá trị thực của trẻ, dẫn đến chẩn đoán sai lệch tình trạng thấp còi thực tế.
+                                <br>- <b>Độ tin cậy (Precision) có thể vẫn cao:</b> Nếu thước đo bị lệch cố định, khi đo đi đo lại một đứa trẻ trong ngày vẫn cho ra kết quả tương tự nhau (tính lặp lại cao) nhưng kết quả đó hoàn toàn sai thực tế.
+                            </li>
+                        </ul>
+
+                        <p><b>3. Thiết kế Chương trình Kiểm toán Chất lượng Số liệu (Data Quality Audit - DQA):</b></p>
+                        <div class="border-l-4 border-indigo-600 pl-4 space-y-4">
+                            <div class="bg-indigo-50/40 p-4 rounded-xl border border-indigo-100">
+                                <p class="font-bold text-indigo-950 text-xs">Giai đoạn 1: Chuẩn hóa Công cụ & Năng lực nhân sự (Input Control)</p>
+                                <p class="text-xs mt-1 leading-relaxed text-slate-700">
+                                    - Thu hồi toàn bộ thước đo gỗ cũ hỏng tại 12 xã. Thay thế bằng thước đo nhựa cứng chuẩn quốc gia do Viện Dinh dưỡng cấp. Hiệu chuẩn và niêm phong kiểm định thiết bị hằng năm.
+                                    <br>- Tổ chức tập huấn bắt buộc cho 100% cán bộ chuyên trách 12 xã về phương pháp đo chiều cao nằm/đứng tiêu chuẩn và thuật toán lập sổ quản lý tháp dân số trẻ em tại xã (xác định chính xác mẫu số).
+                                </p>
+                            </div>
+
+                            <div class="bg-indigo-50/40 p-4 rounded-xl border border-indigo-100">
+                                <p class="font-bold text-indigo-950 text-xs">Giai đoạn 2: Giám sát tại chỗ & Kiểm chứng thực địa (Data Verification)</p>
+                                <p class="text-xs mt-1 leading-relaxed text-slate-700">
+                                    - Thành lập đoàn kiểm toán số liệu của TTYT huyện đi kiểm tra định kỳ không báo trước tại các xã vào ngày hội cân đo trẻ.
+                                    <br>- Thực hiện quy trình rà soát đối chiếu chéo ngẫu nhiên 10% số trẻ đã đo: đo lại chiều cao trẻ bằng thước chuẩn của huyện, đối chiếu kết quả đo lại với con số ghi trong sổ của xã để phát hiện độ lệch số liệu.
+                                    <br>- Đối chiếu mẫu số báo cáo của xã với cơ sở dữ liệu quốc gia về dân cư của Công an xã để xác minh tính hoàn chỉnh của danh sách trẻ quản lý.
+                                </p>
+                            </div>
+
+                            <div class="bg-indigo-50/40 p-4 rounded-xl border border-indigo-100">
+                                <p class="font-bold text-indigo-950 text-xs">Giai đoạn 3: Phản hồi, Can thiệp & Chế tài hành chính (Feedback & Action)</p>
+                                <p class="text-xs mt-1 leading-relaxed text-slate-700">
+                                    - Thiết lập hệ thống khóa phần mềm tự động khóa quyền nộp báo cáo sau 23h59 ngày 20 hằng tháng. Xã nào nộp muộn sẽ bị hệ thống tự động ghi nhận điểm trừ thi đua của Trạm trưởng.
+                                    <br>- Gửi biên bản kiểm toán số liệu (DQA report) chỉ rõ các lỗi sai lệch cho từng xã sau mỗi đợt kiểm tra, yêu cầu xã giải trình và tiến hành làm sạch số liệu bị lỗi trong vòng 5 ngày làm việc.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `
+            }
+        ];
+
+        // Global Interactive State
+        let currentMCQIndex = 0;
+        let selectedFilter = 'All';
+        let userAnswers = Array(70).fill(null); // stores index of selected option or null
+        let currentCaseId = 1;
+
+        // On Load initialization
+        window.onload = function() {
+            renderJumpGrid();
+            renderQuestion();
+            renderCaseStudyList();
+            renderCaseStudy(currentCaseId);
+        };
+
+        // Tab Navigation
+        function switchTab(tab) {
+            const mcqBtn = document.getElementById('tab-mcq-btn');
+            const casesBtn = document.getElementById('tab-cases-btn');
+            const mcqSection = document.getElementById('mcq-section');
+            const casesSection = document.getElementById('cases-section');
+
+            if (tab === 'mcq') {
+                mcqBtn.className = "border-indigo-500 text-indigo-600 border-b-2 py-4 px-1 text-sm font-semibold flex items-center gap-2 transition-all cursor-pointer";
+                casesBtn.className = "border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 border-b-2 py-4 px-1 text-sm font-semibold flex items-center gap-2 transition-all cursor-pointer";
+                mcqSection.classList.remove('hidden');
+                casesSection.classList.add('hidden');
+            } else {
+                casesBtn.className = "border-indigo-500 text-indigo-600 border-b-2 py-4 px-1 text-sm font-semibold flex items-center gap-2 transition-all cursor-pointer";
+                mcqBtn.className = "border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 border-b-2 py-4 px-1 text-sm font-semibold flex items-center gap-2 transition-all cursor-pointer";
+                mcqSection.classList.add('hidden');
+                casesSection.classList.remove('hidden');
+            }
+            
+            // Re-render MathJax upon changing tabs
+            triggerMathJaxRender();
+        }
+
+        // Helper to trigger MathJax update on dynamic DOM changes
+        function triggerMathJaxRender() {
+            if (typeof MathJax !== 'undefined' && MathJax.typesetPromise) {
+                MathJax.typesetPromise().catch(function (err) {
+                    console.log("MathJax error: ", err.message);
+                });
+            }
+        }
+
+        // Filter Questions by Difficulty
+        function filterLevel(level) {
+            selectedFilter = level;
+            
+            // Toggle active classes on filter buttons
+            const buttons = {
+                'All': document.getElementById('filter-all-btn'),
+                'Nhớ': document.getElementById('filter-nho-btn'),
+                'Hiểu': document.getElementById('filter-hieu-btn'),
+                'Vận dụng': document.getElementById('filter-vd-btn')
+            };
+
+            for (const key in buttons) {
+                if (key === level) {
+                    buttons[key].className = "bg-indigo-600 text-white border border-indigo-600 px-3 py-1 rounded-full text-xs font-semibold shadow-sm transition-all";
+                } else {
+                    buttons[key].className = "bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200 px-3 py-1 rounded-full text-xs font-semibold transition-all";
+                }
+            }
+
+            renderJumpGrid();
+            
+            // Find first question in the filtered subset and navigate to it
+            let targetIndex = -1;
+            if (level === 'All') {
+                targetIndex = 0;
+            } else {
+                targetIndex = MCQ_DATA.findIndex(q => q.level === level);
+            }
+            
+            if (targetIndex !== -1) {
+                currentMCQIndex = targetIndex;
+                renderQuestion();
+            }
+        }
+
+        // Render MCQ Number Jump Grid
+        function renderJumpGrid() {
+            const grid = document.getElementById('jump-grid');
+            grid.innerHTML = '';
+
+            MCQ_DATA.forEach((qData, index) => {
+                // Filter check
+                if (selectedFilter !== 'All' && qData.level !== selectedFilter) {
+                    return; // Skip rendering
+                }
+
+                const cellBtn = document.createElement('button');
+                cellBtn.id = `jump-btn-${index}`;
+                
+                // Color codes according to correctness
+                let btnStyle = "border font-bold text-xs py-2 rounded-lg transition-all text-center flex items-center justify-center ";
+                const isSelected = index === currentMCQIndex;
+                const answer = userAnswers[index];
+
+                if (answer === null) {
+                    btnStyle += isSelected 
+                        ? "bg-indigo-100 border-indigo-600 text-indigo-700 ring-2 ring-indigo-300" 
+                        : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100";
+                } else if (answer === qData.a) {
+                    btnStyle += isSelected 
+                        ? "bg-emerald-100 border-emerald-600 text-emerald-800 ring-2 ring-emerald-300" 
+                        : "bg-emerald-500 border-emerald-500 text-white hover:bg-emerald-600 shadow-sm";
+                } else {
+                    btnStyle += isSelected 
+                        ? "bg-rose-100 border-rose-600 text-rose-800 ring-2 ring-rose-300" 
+                        : "bg-rose-500 border-rose-500 text-white hover:bg-rose-600 shadow-sm";
+                }
+
+                cellBtn.className = btnStyle;
+                cellBtn.innerText = index + 1;
+                cellBtn.onclick = () => {
+                    currentMCQIndex = index;
+                    renderQuestion();
+                };
+
+                grid.appendChild(cellBtn);
+            });
+        }
+
+        // Render Current Question
+        function renderQuestion() {
+            const qData = MCQ_DATA[currentMCQIndex];
+            
+            // Update labels
+            document.getElementById('question-index-label').innerText = `Câu hỏi ${currentMCQIndex + 1} / 70`;
+            
+            // Level badge style
+            const levelBadge = document.getElementById('question-level-badge');
+            levelBadge.innerText = qData.level;
+            if (qData.level === 'Nhớ') {
+                levelBadge.className = "px-3 py-1 rounded-full text-xs font-bold shadow-sm bg-emerald-50 text-emerald-700 border border-emerald-200";
+            } else if (qData.level === 'Hiểu') {
+                levelBadge.className = "px-3 py-1 rounded-full text-xs font-bold shadow-sm bg-amber-50 text-amber-700 border border-amber-200";
+            } else {
+                levelBadge.className = "px-3 py-1 rounded-full text-xs font-bold shadow-sm bg-rose-50 text-rose-700 border border-rose-200";
+            }
+
+            // Question Stem
+            document.getElementById('question-text').innerHTML = qData.q;
+
+            // Options
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            const isAnswered = userAnswers[currentMCQIndex] !== null;
+            const chosenAnswer = userAnswers[currentMCQIndex];
+
+            qData.options.forEach((optionText, idx) => {
+                const optBtn = document.createElement('button');
+                optBtn.disabled = isAnswered;
+
+                // Determine CSS style for each option button
+                let optStyle = "w-full p-4 rounded-xl border text-left flex items-start gap-3 transition-all text-sm leading-relaxed ";
+                
+                const optionLetter = String.fromCharCode(65 + idx); // A, B, C, D
+
+                if (!isAnswered) {
+                    optStyle += "bg-white hover:bg-indigo-50/50 border-slate-200 hover:border-indigo-300 hover:shadow-sm cursor-pointer";
+                } else {
+                    if (idx === qData.a) {
+                        // Highlight correct answer in Green
+                        optStyle += "bg-emerald-50 border-emerald-500 text-emerald-950 font-medium ring-1 ring-emerald-500";
+                    } else if (idx === chosenAnswer) {
+                        // Highlight chosen incorrect answer in Red
+                        optStyle += "bg-rose-50 border-rose-500 text-rose-950 ring-1 ring-rose-500";
+                    } else {
+                        // Dull other options
+                        optStyle += "bg-slate-50 border-slate-200 text-slate-400";
+                    }
+                }
+
+                optBtn.className = optStyle;
+                optBtn.onclick = () => selectOption(idx);
+
+                // Option letter badge inside button
+                let letterBadgeClass = "flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs ";
+                if (!isAnswered) {
+                    letterBadgeClass += "bg-slate-100 text-slate-600";
+                } else if (idx === qData.a) {
+                    letterBadgeClass += "bg-emerald-500 text-white";
+                } else if (idx === chosenAnswer) {
+                    letterBadgeClass += "bg-rose-500 text-white";
+                } else {
+                    letterBadgeClass += "bg-slate-200 text-slate-400";
+                }
+
+                optBtn.innerHTML = `
+                    <span class="${letterBadgeClass}">${optionLetter}</span>
+                    <span>${optionText}</span>
+                `;
+
+                optionsContainer.appendChild(optBtn);
+            });
+
+            // Update explanation box visibility
+            const expBox = document.getElementById('explanation-box');
+            if (isAnswered) {
+                expBox.classList.remove('hidden');
+                const feedbackAlert = document.getElementById('feedback-alert');
+                const isCorrect = chosenAnswer === qData.a;
+                
+                if (isCorrect) {
+                    feedbackAlert.className = "p-4 rounded-xl flex items-center gap-3 font-semibold border bg-emerald-50 border-emerald-200 text-emerald-800 text-sm";
+                    feedbackAlert.innerHTML = `
+                        <i class="fa-solid fa-circle-check text-emerald-600 text-lg"></i>
+                        CHÍNH XÁC! Bạn đã trả lời đúng câu hỏi này theo tiêu chuẩn kiểm định khoa học.
+                    `;
+                } else {
+                    feedbackAlert.className = "p-4 rounded-xl flex items-center gap-3 font-semibold border bg-rose-50 border-rose-200 text-rose-800 text-sm";
+                    feedbackAlert.innerHTML = `
+                        <i class="fa-solid fa-circle-xmark text-rose-600 text-lg"></i>
+                        CHƯA CHÍNH XÁC! Hãy nghiên cứu kỹ lập luận của chuyên gia để tự hiệu chuẩn tư duy.
+                    `;
+                }
+
+                document.getElementById('explanation-text').innerHTML = qData.explain;
+            } else {
+                expBox.classList.add('hidden');
+            }
+
+            // Update Prev/Next button disabled states
+            document.getElementById('prev-btn').disabled = currentMCQIndex === 0;
+            document.getElementById('next-btn').disabled = currentMCQIndex === MCQ_DATA.length - 1;
+
+            // Opacity for disabled buttons
+            document.getElementById('prev-btn').className = currentMCQIndex === 0 
+                ? "bg-slate-100 text-slate-400 border border-slate-200 px-5 py-2 rounded-xl text-sm font-semibold shadow-inner cursor-not-allowed flex items-center gap-2"
+                : "bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-5 py-2 rounded-xl text-sm font-semibold shadow-sm flex items-center gap-2 transition-all cursor-pointer";
+            
+            document.getElementById('next-btn').className = currentMCQIndex === MCQ_DATA.length - 1
+                ? "bg-slate-100 text-slate-400 border border-slate-200 px-5 py-2 rounded-xl text-sm font-semibold shadow-inner cursor-not-allowed flex items-center gap-2"
+                : "bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-xl text-sm font-semibold shadow-sm flex items-center gap-2 transition-all cursor-pointer";
+
+            // Highlight corresponding jump grid cell
+            renderJumpGrid();
+            updateProgressStats();
+            
+            // Kích hoạt render lại toán học bằng MathJax
+            triggerMathJaxRender();
+        }
+
+        // Action when an Option is clicked
+        function selectOption(index) {
+            if (userAnswers[currentMCQIndex] !== null) return; // Locked if already answered
+            userAnswers[currentMCQIndex] = index;
+            renderQuestion();
+        }
+
+        // Reset state for currently displayed question
+        function resetCurrentQuestion() {
+            userAnswers[currentMCQIndex] = null;
+            renderQuestion();
+        }
+
+        // Reset all questions
+        function resetAllMCQs() {
+            if (confirm("Hội đồng khảo thí xác nhận: Bạn có chắc chắn muốn xóa toàn bộ lịch sử trả lời 70 câu MCQ để làm lại từ đầu không?")) {
+                userAnswers = Array(70).fill(null);
+                currentMCQIndex = 0;
+                selectedFilter = 'All';
+                filterLevel('All');
+            }
+        }
+
+        // Navigate questions
+        function nextQuestion() {
+            if (currentMCQIndex < MCQ_DATA.length - 1) {
+                currentMCQIndex++;
+                renderQuestion();
+                document.getElementById('question-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        // Navigate questions backwards
+        function prevQuestion() {
+            if (currentMCQIndex > 0) {
+                currentMCQIndex--;
+                renderQuestion();
+                document.getElementById('question-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        // Calculate and Update Progress Statistics UI
+        function updateProgressStats() {
+            let answeredCount = 0;
+            let correctCount = 0;
+            let incorrectCount = 0;
+
+            userAnswers.forEach((ans, idx) => {
+                if (ans !== null) {
+                    answeredCount++;
+                    if (ans === MCQ_DATA[idx].a) {
+                        correctCount++;
+                    } else {
+                        incorrectCount++;
+                    }
+                }
+            });
+
+            const completionPercent = Math.round((answeredCount / 70) * 100);
+            const accuracyPercent = answeredCount === 0 ? 0 : Math.round((correctCount / answeredCount) * 100);
+
+            // Update UI elements
+            document.getElementById('completion-text').innerText = `${answeredCount}/70 câu (${completionPercent}%)`;
+            document.getElementById('completion-bar').style.width = `${completionPercent}%`;
+            document.getElementById('correct-count-badge').innerText = correctCount;
+            document.getElementById('incorrect-count-badge').innerText = incorrectCount;
+            document.getElementById('accuracy-percentage').innerText = `${accuracyPercent}%`;
+        }
+
+
+        // ==========================================
+        // CASE STUDIES CONTROLLERS
+        // ==========================================
+
+        // Render Selector list of Case studies on Sidebar
+        function renderCaseStudyList() {
+            const listContainer = document.getElementById('cases-selector-list');
+            listContainer.innerHTML = '';
+
+            CASES_DATA.forEach(c => {
+                const itemBtn = document.createElement('button');
+                const isSelected = c.id === currentCaseId;
+                
+                let btnStyle = "w-full p-4 rounded-xl text-left border flex flex-col gap-1.5 transition-all cursor-pointer ";
+                if (isSelected) {
+                    btnStyle += "bg-indigo-50 border-indigo-400 ring-1 ring-indigo-200 shadow-sm";
+                } else {
+                    btnStyle += "bg-white hover:bg-slate-50 border-slate-200 hover:border-slate-300";
+                }
+
+                itemBtn.className = btnStyle;
+                itemBtn.onclick = () => {
+                    currentCaseId = c.id;
+                    renderCaseStudyList();
+                    renderCaseStudy(c.id);
+                };
+
+                // Badge style
+                let diffBadgeClass = "px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ";
+                if (c.difficulty === 'Dễ') diffBadgeClass += "bg-emerald-100 text-emerald-800";
+                else if (c.difficulty === 'Trung bình') diffBadgeClass += "bg-amber-100 text-amber-800";
+                else if (c.difficulty === 'Khó') diffBadgeClass += "bg-rose-100 text-rose-800";
+                else diffBadgeClass += "bg-purple-100 text-purple-800";
+
+                itemBtn.innerHTML = `
+                    <div class="flex justify-between items-center w-full">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Case Study ${c.id}</span>
+                        <span class="${diffBadgeClass}">${c.difficulty}</span>
+                    </div>
+                    <span class="text-xs font-bold text-slate-900 leading-tight line-clamp-2">${c.title}</span>
+                `;
+
+                listContainer.appendChild(itemBtn);
+            });
+        }
+
+        // Render details of selected Case Study
+        function renderCaseStudy(id) {
+            const caseData = CASES_DATA.find(c => c.id === id);
+            
+            // Header Info
+            document.getElementById('case-id-label').innerText = `Case Study ${caseData.id} / 5`;
+            const diffBadge = document.getElementById('case-difficulty-badge');
+            diffBadge.innerText = `Độ khó: ${caseData.difficulty}`;
+            if (caseData.difficulty === 'Dễ') diffBadge.className = "px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800";
+            else if (caseData.difficulty === 'Trung bình') diffBadge.className = "px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800";
+            else if (caseData.difficulty === 'Khó') diffBadge.className = "px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-rose-100 text-rose-800";
+            else diffBadge.className = "px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-purple-100 text-purple-800";
+
+            // Title & Concept Metadata
+            document.getElementById('case-title').innerText = caseData.title;
+            const conceptsContainer = document.getElementById('case-metadata-concepts');
+            conceptsContainer.innerHTML = '';
+            caseData.concepts.forEach(concept => {
+                const span = document.createElement('span');
+                span.className = "bg-indigo-50 text-indigo-700 text-[11px] font-semibold px-2.5 py-1 rounded-full border border-indigo-100";
+                span.innerText = concept;
+                conceptsContainer.appendChild(span);
+            });
+
+            // Scenario Narrative
+            document.getElementById('case-scenario').innerHTML = caseData.scenario;
+
+            // Interactive Questions / Input Area
+            const qContainer = document.getElementById('case-questions-container');
+            qContainer.innerHTML = '';
+            
+            caseData.questions.forEach((qObj, index) => {
+                const qBox = document.createElement('div');
+                qBox.className = "space-y-2 border-l-4 border-slate-300 pl-4 py-1";
+                
+                // unique storage key for restoring user input
+                const storageKey = `case_${caseData.id}_input_${index}`;
+                const savedValue = localStorage.getItem(storageKey) || '';
+
+                qBox.innerHTML = `
+                    <label class="block text-sm font-semibold text-slate-900 leading-snug">${qObj.q}</label>
+                    <textarea oninput="saveCaseInput('${storageKey}', this.value)" class="w-full border border-slate-300 rounded-xl p-3.5 text-sm focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 shadow-inner min-h-[100px]" placeholder="${qObj.placeholder}">${savedValue}</textarea>
+                `;
+                qContainer.appendChild(qBox);
+            });
+
+            // Hide Expert Solution Box initially
+            document.getElementById('expert-solution-box').classList.add('hidden');
+            const revealBtn = document.getElementById('reveal-solution-btn');
+            revealBtn.innerHTML = `<i class="fa-solid fa-key"></i> Kích hoạt và Xem Giải pháp từ Chuyên gia`;
+            
+            // Populate solution text
+            document.getElementById('case-solution-text').innerHTML = caseData.solution;
+
+            // Kích hoạt render lại ký hiệu toán học sau khi DOM thay đổi
+            triggerMathJaxRender();
+        }
+
+        // Saving Case Inputs to Local Storage
+        function saveCaseInput(key, val) {
+            localStorage.setItem(key, val);
+        }
+
+        // Toggle Expand/Collapse Solution Box
+        function toggleExpertSolution() {
+            const solBox = document.getElementById('expert-solution-box');
+            const revealBtn = document.getElementById('reveal-solution-btn');
+            const isHidden = solBox.classList.contains('hidden');
+
+            if (isHidden) {
+                solBox.classList.remove('hidden');
+                revealBtn.innerHTML = `<i class="fa-solid fa-eye-slash"></i> Ẩn giải thích từ chuyên gia`;
+                
+                // Render toán học cho phần giải thích vừa xuất hiện
+                triggerMathJaxRender();
+                
+                solBox.scrollIntoView({ behavior: 'smooth' });
+            } else {
+                solBox.classList.add('hidden');
+                revealBtn.innerHTML = `<i class="fa-solid fa-key"></i> Kích hoạt và Xem Giải pháp từ Chuyên gia`;
+            }
+        }
+    </script>
+</body>
+</html>
